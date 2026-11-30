@@ -55,8 +55,8 @@
 .editor .tabs { margin-bottom: 12px; }
 .audio-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
 .audio-row audio { max-width: 100%; }
-input[type="file"] { max-width: 100%; }
-input[type="file"]::file-selector-button { min-height: 40px; margin-right: 12px; padding: 6px 14px; border: 1px solid var(--blue-line); border-radius: var(--r); background: var(--page); color: var(--blue); font: inherit; font-weight: 700; cursor: pointer; }
+.file-btn { position: relative; }
+.file-btn:focus-within { outline: 3px solid #4a78d8; outline-offset: 2px; }
 
 .q-edit { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; margin-bottom: 12px; min-width: 0; }
 .q-edit-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }

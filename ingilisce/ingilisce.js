@@ -200,6 +200,7 @@ function route() {
   quiz = null;
   if (page === 'tekrar') return renderReviewSetup();
   if (page === 'soz') return renderVocabSetup();
+  if (page === 'sifre') return renderPasswordChange();
   renderCourse();
 }
 
@@ -275,7 +276,7 @@ function renderCourse() {
       h('p', {}, 'Bütün dərc edilmiş mövzuları tamamladınız.')),
     h('section', { class: 'side-block stats' },
       h('p', { class: 'stat-streak' }, streak ? `${streak} gün ardıcıl` : 'Bu gün bir mövzu keçin'),
-      h('p', { class: 'stat-lives' }, hearts(loadState().lives)),
+      h('p', { class: 'stat-lives' }, h('span', {}, 'Can'), hearts(loadState().lives)),
       h('div', { class: 'stat-progress' },
         h('p', {}, `${info.completed} / ${info.total} mövzu`),
         h('progress', { max: '100', value: String(percent), 'aria-label': 'Kursun gedişi' }))),
@@ -857,6 +858,81 @@ async function signIn(name, password) {
   const { data: profile, error: profileError } = await db.from('profiles').select('*').eq('id', data.user.id).single();
   if (profileError || !profile) throw userError('Profil tapılmadı.');
   return { user: data.user, profile };
+}
+
+// There is no email behind an account, so a password can only be changed while signed in.
+async function changePassword(current, password, confirm) {
+  if (!current) throw userError('Hazırkı şifrəni yazın.');
+  const problem = validatePassword(password);
+  if (problem) throw userError(problem);
+  if (password !== confirm) throw userError('Yeni şifrələr uyğun gəlmir.');
+  if (password === current) throw userError('Yeni şifrə hazırkı şifrədən fərqli olmalıdır.');
+
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) throw userError('Sessiya bitib. Çıxış edib yenidən daxil olun.');
+
+  // updateUser does not ask for the old password, so check it first.
+  const { error: wrong } = await db.auth.signInWithPassword({ email: session.user.email, password: current });
+  if (wrong) {
+    if (/invalid login credentials/i.test(wrong.message)) throw userError('Hazırkı şifrə yanlışdır.');
+    throw wrong;
+  }
+  const { error } = await db.auth.updateUser({ password });
+  if (error) throw error;
+}
+
+function renderPasswordChange() {
+  setChrome('account', 'Şifrəni dəyiş');
+  const field = (id, label, autocomplete, note) => h('label', { class: 'field' },
+    h('span', {}, label),
+    h('input', { type: 'password', id, autocomplete }),
+    note && h('small', {}, note));
+  const errorBox = h('p', { class: 'error-text', role: 'alert', hidden: true });
+  const button = h('button', { class: 'btn', type: 'submit' }, 'Şifrəni yenilə');
+
+  const form = h('form', {
+    class: 'password-form', novalidate: true,
+    onsubmit: async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const token = viewToken;
+      const value = id => form.querySelector(`#${id}`).value;
+      errorBox.hidden = true;
+      button.disabled = true;
+      button.textContent = 'Gözləyin…';
+      try {
+        await changePassword(value('currentPassword'), value('newPassword'), value('repeatPassword'));
+        if (token !== viewToken) return showToast('Şifrə yeniləndi.');
+        resultScreen({
+          title: 'Şifrə yeniləndi',
+          text: 'Növbəti dəfə yeni şifrə ilə daxil olun.',
+          actions: [h('a', { class: 'btn', href: '#/' }, 'Kursa qayıt')]
+        });
+      } catch (e) {
+        if (!e.friendly) console.error('password change failed:', e);
+        errorBox.textContent = e.friendly ? e.message : 'Şifrə yenilənmədi. İnterneti yoxlayıb yenidən cəhd edin.';
+        errorBox.hidden = false;
+        button.disabled = false;
+        button.textContent = 'Şifrəni yenilə';
+      }
+    }
+  },
+  // lets password managers attach the new password to the right account
+  h('input', { type: 'text', autocomplete: 'username', value: profileName, hidden: true }),
+  field('currentPassword', 'Hazırkı şifrə', 'current-password'),
+  field('newPassword', 'Yeni şifrə', 'new-password', 'Ən azı 8 simvol, bir böyük hərf və bir xüsusi simvol.'),
+  field('repeatPassword', 'Yeni şifrəni təkrar yazın', 'new-password'),
+  h('label', { class: 'check' },
+    h('input', {
+      type: 'checkbox',
+      onchange: event => form.querySelectorAll('input[autocomplete$="password"]')
+        .forEach(input => { input.type = event.target.checked ? 'text' : 'password'; })
+    }),
+    'Şifrələri göstər'),
+  errorBox,
+  h('div', { class: 'result-actions' }, button, h('a', { class: 'btn secondary', href: '#/' }, 'Ləğv et')));
+
+  show(h('div', { class: 'setup' }, h('h1', {}, 'Şifrəni dəyiş'), form));
 }
 
 function setProfile(id, profile) {

@@ -1,7 +1,7 @@
 // Course content logic shared by the learner app and the admin page.
 // Pure functions only (no DOM, no network) so they can run under `node --test`.
 (function (root) {
-  const BULLET = /^(?:[܀•▪*]|[-–—](?=\s))\s*/;
+  const BULLET = /^(?:[܀•▪*➢❖⮚]|[-–—](?=\s))\s*/;
   const NUMBERED = /^(\d{1,2})[.)]\s+/;
 
   // A short line written entirely in capitals ("SİFƏT", "SUFFİKSLƏR").

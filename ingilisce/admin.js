@@ -21,6 +21,22 @@ function showToast(message) {
   setTimeout(() => toast.remove(), 4000);
 }
 
+// What failed and what to do, for the admin; the technical text goes to the console.
+function failText(what, error) {
+  console.error(what, error);
+  const detail = `${error?.statusCode || error?.status || ''} ${error?.message || ''}`;
+  if (/row-level security|permission denied|not authorized|jwt/i.test(detail)) {
+    return `${what}: icazə yoxdur. Çıxış edib admin hesabı ilə yenidən daxil olun.`;
+  }
+  if (/mime type|exceeded the maximum|too large|\b41[35]\b/i.test(detail)) {
+    return `${what}: bu fayl qəbul edilmir. MP3, M4A, OGG və ya WAV faylı seçin (ən çoxu 20 MB).`;
+  }
+  if (!navigator.onLine || /failed to fetch|networkerror|network request|load failed/i.test(detail)) {
+    return `${what}. İnterneti yoxlayıb yenidən cəhd edin.`;
+  }
+  return `${what}. Yenidən cəhd edin.`;
+}
+
 // ── Sign in ──────────────────────────────────────────────
 
 async function nameToEmail(name) {
@@ -40,19 +56,22 @@ $('loginForm').addEventListener('submit', async event => {
   try {
     const email = await nameToEmail($('adminName').value.trim());
     const { error } = await db.auth.signInWithPassword({ email, password: $('adminPwd').value });
-    if (error) throw new Error('Ad və ya şifrə yanlışdır.');
+    if (error) {
+      if (/invalid login credentials/i.test(error.message)) throw Object.assign(new Error('Ad və ya şifrə yanlışdır.'), { friendly: true });
+      throw error;
+    }
 
     // The same is_admin() check the database policies rely on.
     const { data: isAdmin } = await db.rpc('is_admin');
     if (!isAdmin) {
       await db.auth.signOut();
-      throw new Error('Giriş icazəniz yoxdur.');
+      throw Object.assign(new Error('Giriş icazəniz yoxdur.'), { friendly: true });
     }
     $('loginWrap').hidden = true;
     $('adminWrap').hidden = false;
     loadLessons();
   } catch (e) {
-    errorBox.textContent = e.message;
+    errorBox.textContent = e.friendly ? e.message : failText('Daxil olmaq alınmadı', e);
     errorBox.hidden = false;
   } finally {
     button.disabled = false;
@@ -117,7 +136,7 @@ function tableNotice() {
   return h('p', { class: 'error-text', role: 'alert' },
     missing
       ? `Dərsləri yadda saxlamaq üçün baza hələ hazır deyil: ${MIGRATION} faylını Supabase → SQL Editor-də bir dəfə işə salın.`
-      : `Saxlanmış dərslər oxunmadı: ${tableError.message}`);
+      : failText('Saxlanmış dərslər oxunmadı', tableError));
 }
 
 function renderEditorMessage(title, text) {
@@ -247,10 +266,14 @@ function renderEditor() {
 
   function renderAudio() {
     const input = h('input', {
-      type: 'file', accept: 'audio/*', 'aria-label': 'Səs faylı seçin',
+      type: 'file', accept: '.mp3,.m4a,.aac,.ogg,.wav,.webm', class: 'sr-only',
       onchange: () => {
         const file = input.files[0];
         if (!file) return;
+        if (!/\.(mp3|m4a|aac|ogg|wav|webm)$/i.test(file.name)) {
+          input.value = '';
+          return showToast('MP3, M4A, OGG və ya WAV faylı seçin.');
+        }
         if (file.size > MAX_AUDIO_BYTES) {
           input.value = '';
           return showToast('Fayl 20 MB-dan böyükdür.');
@@ -269,7 +292,8 @@ function renderEditor() {
           h('audio', { controls: true, preload: 'none', src: draft.audio }),
           h('button', { type: 'button', class: 'btn danger small', onclick: () => { draft.audio = ''; markDirty(); renderAudio(); } }, 'Səsi sil'))
         : h('p', { class: 'muted audio-row' }, 'Bu mövzuda səs yoxdur.');
-    audioBox.replaceChildren(current, input);
+    audioBox.replaceChildren(current,
+      h('label', { class: 'btn secondary small file-btn' }, draft.file || draft.audio ? 'Başqa fayl seç' : 'Fayl seç', input));
   }
 
   function renderQuestionEditors() {
@@ -386,7 +410,7 @@ async function uploadAudio(nodeId, file) {
   const extension = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
   const path = `${nodeId.replace(/[^a-zA-Z0-9._-]/g, '_')}/${Date.now()}.${extension}`;
   const { error } = await db.storage.from(AUDIO_BUCKET).upload(path, file, { contentType: file.type || 'audio/mpeg' });
-  if (error) throw new Error(`Səs yüklənmədi: ${error.message}`);
+  if (error) throw new Error(failText('Səs yüklənmədi', error));
   return { path, url: db.storage.from(AUDIO_BUCKET).getPublicUrl(path).data.publicUrl };
 }
 
@@ -423,7 +447,7 @@ async function saveLesson() {
       updated_at: new Date().toISOString()
     };
     const { error } = await db.from('lesson_content').upsert(row);
-    if (error) throw new Error(`Yadda saxlanmadı: ${error.message}`);
+    if (error) throw new Error(failText('Yadda saxlanmadı', error));
 
     rows.set(nodeId, row);
     if (previousPath && previousPath !== storagePath(row.audio_url)) await removeAudio(previousPath);
@@ -450,7 +474,7 @@ async function revertLesson() {
   const path = storagePath(rows.get(nodeId)?.audio_url);
   const { error } = await db.from('lesson_content').delete().eq('node_id', nodeId);
   editor.busy = false;
-  if (error) return setStatus('lessonStatus', `Silinmədi: ${error.message}`, 'bad');
+  if (error) return setStatus('lessonStatus', failText('Silinmədi', error), 'bad');
   rows.delete(nodeId);
   await removeAudio(path);
   openTopic(nodeId, { force: true });
@@ -475,7 +499,7 @@ async function loadQuestions() {
   if (searchTerm) query = query.ilike('question', `%${searchTerm}%`);
   const start = currentPage * PAGE_SIZE;
   const { data, error, count } = await query.range(start, start + PAGE_SIZE - 1);
-  if (error) return setStatus('qCount', `Xəta: ${error.message}`, 'bad');
+  if (error) return setStatus('qCount', failText('Suallar yüklənmədi', error), 'bad');
 
   totalCount = count || 0;
   // Deleting the last row of a page would otherwise leave an empty page behind.
@@ -581,7 +605,7 @@ $('questionForm').addEventListener('submit', async event => {
   try {
     const table = db.from('review_questions');
     const { error } = wasEditing ? await table.update(record).eq('id', wasEditing) : await table.insert(record);
-    if (error) return setStatus('addStatus', error.message, 'bad');
+    if (error) return setStatus('addStatus', failText('Sual yadda saxlanmadı', error), 'bad');
     resetQuestionForm();
     setStatus('addStatus', wasEditing ? 'Yeniləndi.' : 'Əlavə edildi.', 'ok');
     loadQuestions();
@@ -593,7 +617,7 @@ $('questionForm').addEventListener('submit', async event => {
 async function deleteQuestion(id) {
   if (!confirm('Bu sualı silmək istəyirsiniz?')) return;
   const { error } = await db.from('review_questions').delete().eq('id', id);
-  if (error) return showToast(`Silinmədi: ${error.message}`);
+  if (error) return showToast(failText('Silinmədi', error));
   if (editingId === id) resetQuestionForm();
   loadQuestions();
 }
@@ -603,12 +627,12 @@ $('bulkCategoryBtn').addEventListener('click', async () => {
   if (!category) return setStatus('bulkCategoryStatus', 'Kateqoriya adını yazın.', 'bad');
 
   const { data, error: selectError } = await db.from('review_questions').select('id').is('category', null);
-  if (selectError) return setStatus('bulkCategoryStatus', selectError.message, 'bad');
+  if (selectError) return setStatus('bulkCategoryStatus', failText('Suallar oxunmadı', selectError), 'bad');
   if (!data?.length) return setStatus('bulkCategoryStatus', 'Bütün sualların kateqoriyası var.', 'ok');
 
   setStatus('bulkCategoryStatus', `${data.length} sual yenilənir…`);
   const { error } = await db.from('review_questions').update({ category }).in('id', data.map(q => q.id));
-  if (error) return setStatus('bulkCategoryStatus', error.message, 'bad');
+  if (error) return setStatus('bulkCategoryStatus', failText('Kateqoriya təyin edilmədi', error), 'bad');
   setStatus('bulkCategoryStatus', `${data.length} sual "${category}" kateqoriyasına keçirildi.`, 'ok');
   loadQuestions();
 });
@@ -687,8 +711,7 @@ $('bulkConfirmBtn').addEventListener('click', async () => {
     setStatus('bulkStatus', `${count} sual əlavə edilir…`);
     const { error } = await db.from('review_questions').insert(pendingRecords);
     if (error) {
-      console.error('bulk insert failed:', error);
-      return setStatus('bulkStatus', error.message, 'bad');
+      return setStatus('bulkStatus', failText('Suallar əlavə edilmədi', error), 'bad');
     }
     $('bulkPaste').value = '';
     clearBulkPreview();
@@ -704,7 +727,7 @@ $('bulkConfirmBtn').addEventListener('click', async () => {
 async function loadVocabItems() {
   const { data, error } = await db.from('vocab_items').select('*').order('category').order('english');
   const list = $('vocabList');
-  if (error) return list.replaceChildren(h('li', { class: 'empty' }, `Xəta: ${error.message}`));
+  if (error) return list.replaceChildren(h('li', { class: 'empty' }, failText('Sözlər yüklənmədi', error)));
 
   $('vocabCount').textContent = `${data.length} söz`;
   if (!data.length) return list.replaceChildren(h('li', { class: 'empty' }, 'Hələ söz əlavə edilməyib.'));
@@ -741,7 +764,7 @@ $('vocabForm').addEventListener('submit', async event => {
   setStatus('vocabAddStatus', 'Əlavə edilir…');
   try {
     const { error } = await db.from('vocab_items').insert(record);
-    if (error) return setStatus('vocabAddStatus', error.message, 'bad');
+    if (error) return setStatus('vocabAddStatus', failText('Söz əlavə edilmədi', error), 'bad');
     ['vEmoji', 'vEnglish', 'vAz', 'vCategory', 'vImageUrl'].forEach(id => { $(id).value = ''; });
     setStatus('vocabAddStatus', 'Əlavə edildi.', 'ok');
     loadVocabItems();
@@ -753,6 +776,6 @@ $('vocabForm').addEventListener('submit', async event => {
 async function deleteVocabItem(id) {
   if (!confirm('Bu sözü silmək istəyirsiniz?')) return;
   const { error } = await db.from('vocab_items').delete().eq('id', id);
-  if (error) return showToast(`Silinmədi: ${error.message}`);
+  if (error) return showToast(failText('Silinmədi', error));
   loadVocabItems();
 }
