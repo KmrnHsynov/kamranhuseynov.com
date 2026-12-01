@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#12357a">
   <meta name="robots" content="noindex">
   <title>İdarə paneli · İngiliscə Öyrən</title>
-  <link rel="stylesheet" href="theme.css?v=4">
-  <link rel="stylesheet" href="lesson.css?v=4">
-  <link rel="stylesheet" href="admin.css?v=4">
+  <link rel="stylesheet" href="theme.css?v=5">
+  <link rel="stylesheet" href="lesson.css?v=5">
+  <link rel="stylesheet" href="admin.css?v=5">
 </head>
 <body>
 
@@ -60,7 +60,11 @@
           <h1>Təkrar sualları</h1>
           <span class="muted" id="qCount"></span>
         </div>
-        <input type="search" id="searchInput" placeholder="Sual axtar" aria-label="Sual axtar">
+        <div class="list-filters">
+          <input type="search" id="searchInput" placeholder="Sual axtar" aria-label="Sual axtar">
+          <select id="qFilter" aria-label="Kateqoriyaya görə"></select>
+          <button type="button" class="btn secondary" id="qExportBtn">CSV yüklə</button>
+        </div>
         <ul class="rows" id="qList"></ul>
         <div class="pager" id="qPager"></div>
       </div>
@@ -91,15 +95,8 @@
         </form>
 
         <details class="box">
-          <summary>Cədvəldən toplu əlavə</summary>
-          <p class="muted">Google Sheets və ya Excel-dən kopyalayın. Sütunlar: Sual, A, B, C, D, E (istəyə bağlı), düzgün hərf (a–e).</p>
-          <textarea id="bulkPaste" rows="6" aria-label="Cədvəl mətni"></textarea>
-          <div class="form-actions">
-            <button type="button" class="btn secondary" id="bulkPreviewBtn">Önizlə</button>
-            <button type="button" class="btn" id="bulkConfirmBtn" hidden>Təsdiqlə və əlavə et</button>
-          </div>
-          <p class="status" id="bulkStatus" role="status"></p>
-          <ol class="rows" id="bulkPreview"></ol>
+          <summary>CSV ilə toplu əlavə</summary>
+          <div id="qImport"></div>
         </details>
 
         <details class="box">
@@ -119,11 +116,17 @@
           <h1>Sözlər</h1>
           <span class="muted" id="vocabCount"></span>
         </div>
+        <div class="list-filters">
+          <input type="search" id="vocabSearch" placeholder="Söz axtar" aria-label="Söz axtar">
+          <select id="vocabFilter" aria-label="Kateqoriyaya görə"></select>
+          <button type="button" class="btn secondary" id="vocabExportBtn">CSV yüklə</button>
+        </div>
         <ul class="rows" id="vocabList"></ul>
+        <div class="pager" id="vocabPager"></div>
       </div>
       <div class="side-pane">
         <form class="box" id="vocabForm" novalidate>
-          <h2>Yeni söz</h2>
+          <h2 id="vocabFormTitle">Yeni söz</h2>
           <div class="pairs">
             <label class="field"><span>Emoji</span><input type="text" id="vEmoji" maxlength="4" placeholder="🍎"></label>
             <label class="field"><span>Kateqoriya</span><input type="text" id="vCategory" placeholder="food" list="categoryList"></label>
@@ -132,9 +135,17 @@
           </div>
           <datalist id="categoryList"></datalist>
           <label class="field"><span>Şəkil URL (istəyə bağlı)</span><input type="url" id="vImageUrl" placeholder="https://"></label>
-          <div class="form-actions"><button class="btn">Əlavə et</button></div>
+          <div class="form-actions">
+            <button class="btn" id="vocabSaveBtn">Əlavə et</button>
+            <button type="button" class="btn secondary" id="vocabCancelBtn" hidden>Ləğv et</button>
+          </div>
           <p class="status" id="vocabAddStatus" role="status"></p>
         </form>
+
+        <details class="box">
+          <summary>CSV ilə toplu əlavə</summary>
+          <div id="vocabImport"></div>
+        </details>
       </div>
     </section>
   </div>
@@ -142,11 +153,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js"
           integrity="sha384-3wY11tldQ5+yWqAvmTN4XtQvnjoTva0cV15O/O/O5NTtp0ivVopSzLOzsVXWZse9"
           crossorigin="anonymous"></script>
-  <script src="config.js"></script>
-  <script src="content.js?v=4"></script>
-  <script src="ui.js?v=4"></script>
-  <script src="rich.js?v=4"></script>
-  <script src="editor.js?v=4"></script>
-  <script src="admin.js?v=4"></script>
+  <script src="config.js?v=5"></script>
+  <script src="content.js?v=5"></script>
+  <script src="ui.js?v=5"></script>
+  <script src="rich.js?v=5"></script>
+  <script src="editor.js?v=5"></script>
+  <script src="importer.js?v=5"></script>
+  <script src="bulk.js?v=5"></script>
+  <script src="admin.js?v=5"></script>
 </body>
 </html>

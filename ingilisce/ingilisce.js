@@ -626,7 +626,8 @@ const categoriesOf = rows => [...new Set(rows.map(r => r.category).filter(Boolea
 
 async function fetchRows(table) {
   try {
-    const { data, error } = await db.from(table).select('*');
+    const order = table === 'lesson_content' ? 'node_id' : 'id';
+    const { data, error } = await fetchAll(() => db.from(table).select('*').order(order));
     if (error) throw error;
     return data || [];
   } catch (e) {

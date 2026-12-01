@@ -86,10 +86,22 @@
 .save-bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 0; background: var(--page); border-top: 1px solid var(--line); margin-top: -1px; }
 .save-bar .status { margin: 0; flex: 1 1 200px; }
 
+.draft-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; }
+.draft-notice p { flex: 1 1 260px; }
+.editor-section details { margin-top: 16px; }
+.editor-section summary { min-height: 36px; font-weight: 600; color: var(--blue); cursor: pointer; }
+
 /* ── Questions and words: list + forms ── */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 32px; max-width: 1280px; margin: 0 auto; padding: 24px 24px 64px; align-items: start; }
 .list-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
 .list-head h1 { font-size: 1.625rem; }
+.list-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.list-filters input { flex: 1 1 200px; width: auto; }
+.list-filters select { flex: 0 1 220px; width: auto; }
+.import { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.import-errors { list-style: none; color: var(--red); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.import-errors:empty, .import .rows:empty { display: none; }
+.import .rows { max-height: 360px; overflow-y: auto; }
 .rows { list-style: none; margin-top: 8px; }
 .rows li { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .row-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }

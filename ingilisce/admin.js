@@ -1,6 +1,7 @@
 // İngiliscə Öyrən: admin panel.
 // `db` comes from config.js, `Content` from content.js, `h` from ui.js,
-// `Rich` from rich.js, `richEditor` from editor.js.
+// `Rich` from rich.js, `richEditor` from editor.js, `Importer` from importer.js,
+// `bulkImporter` and `downloadCsv` from bulk.js.
 // Write access is enforced by the database (RLS + is_admin()), not by this page.
 
 const $ = id => document.getElementById(id);
@@ -84,6 +85,7 @@ $('loginForm').addEventListener('submit', async event => {
 
 $('signOutBtn').addEventListener('click', async () => {
   if (!confirmDiscard()) return;
+  if (editor.dirty) clearDraft(editor.nodeId);
   editor.dirty = false;
   await db.auth.signOut();
   location.reload();
@@ -197,6 +199,78 @@ window.addEventListener('beforeunload', event => {
   if (editor.dirty) event.preventDefault();
 });
 
+// ── Drafts ──
+// Unsaved typing is kept in this browser, so a crash or a flat battery does not
+// lose it. Chosen files (audio, new pictures) cannot be kept this way.
+
+let draftTimer = null;
+const draftKey = nodeId => `igp_draft_${nodeId}`;
+
+function storeDraft() {
+  clearTimeout(draftTimer);
+  const { nodeId, draft, dirty } = editor;
+  if (!dirty || !draft?.read) return;
+  const full = draft.read();
+  const lesson = full.replace(/<img[^>]*src="blob:[^>]*>/g, '');
+  try {
+    localStorage.setItem(draftKey(nodeId), JSON.stringify({
+      lesson, audio: draft.audio, questions: draft.questions,
+      lostFiles: !!draft.file || lesson !== full,
+      base: rows.get(nodeId)?.updated_at || null,
+      at: Date.now()
+    }));
+  } catch (e) {
+    console.error('draft not kept:', e);
+  }
+}
+
+function readDraft(nodeId) {
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey(nodeId)));
+    return stored && Array.isArray(stored.questions) ? stored : null;
+  } catch { return null; }
+}
+
+function clearDraft(nodeId) {
+  clearTimeout(draftTimer);
+  localStorage.removeItem(draftKey(nodeId));
+}
+
+function draftNotice(nodeId) {
+  const stored = readDraft(nodeId);
+  if (!stored) return null;
+  const when = new Date(stored.at).toLocaleString('az', { dateStyle: 'short', timeStyle: 'short' });
+  const stale = stored.base !== (rows.get(nodeId)?.updated_at || null);
+  const box = h('div', { class: 'notice draft-notice', role: 'status' },
+    h('p', {}, `Yadda saxlanmamış qaralama var (${when}).`,
+      stale && ' Ondan sonra bu mövzu yenidən yadda saxlanılıb.',
+      stored.lostFiles && ' Seçilmiş səs və ya yeni şəkillər qaralamada qalmayıb.'),
+    h('button', {
+      type: 'button', class: 'btn small',
+      onclick: () => {
+        if (editor.dirty && !confirm('İndi yazdıqlarınız qaralama ilə əvəz olunacaq. Davam edilsin?')) return;
+        Object.assign(editor.draft, { lesson: stored.lesson, audio: stored.audio, file: null, questions: stored.questions });
+        editor.dirty = true;
+        renderEditor({ restored: true });
+        setStatus('lessonStatus', 'Qaralama bərpa edildi. Hələ yadda saxlanmayıb.');
+      }
+    }, 'Bərpa et'),
+    h('button', {
+      type: 'button', class: 'btn danger small',
+      onclick: () => { clearDraft(nodeId); box.remove(); }
+    }, 'Qaralamanı sil'));
+  return box;
+}
+
+window.addEventListener('pagehide', storeDraft);
+
+document.addEventListener('keydown', event => {
+  if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's') return;
+  if ($('adminWrap').hidden || $('panel-lessons').hidden || !editor.draft) return;
+  event.preventDefault();
+  if (!tableError) saveLesson();
+});
+
 // A question while it is being edited; `correct` is the index of the right option.
 function toDraftQuestion(question) {
   if (question.type === 'multiple_choice') {
@@ -219,6 +293,9 @@ function openTopic(nodeId, { force } = {}) {
     return;
   }
   if (!force && !confirmDiscard()) return;
+  // Leaving on purpose throws the unsaved changes away, so their draft goes too.
+  if (!force && editor.dirty) clearDraft(editor.nodeId);
+  clearTimeout(draftTimer);
 
   const node = effectiveNode(findOutlineNode(nodeId));
   editor.nodeId = nodeId;
@@ -241,9 +318,11 @@ function markDirty() {
   editor.dirty = true;
   const status = $('lessonStatus');
   if (status) setStatus(status, 'Yadda saxlanmayıb');
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(storeDraft, 1000);
 }
 
-function renderEditor() {
+function renderEditor({ restored } = {}) {
   const node = findOutlineNode(editor.nodeId);
   const section = outline.sections.find(s => s.nodes.includes(node));
   const draft = editor.draft;
@@ -351,6 +430,25 @@ function renderEditor() {
       answer);
   }
 
+  const questionImport = bulkImporter({
+    help: 'Hər sətir bir sualdır. Variantlı: sual, variantlar, düzgün hərf. Doğru/yanlış: cümlə, doğru və ya yanlış. Boşluq: ___ olan cümlə, cavab.',
+    template: {
+      name: 'ders-suallari.csv',
+      rows: [['She ___ a teacher.', 'is'], ['"Book" isimdir.', 'doğru'], ['Hansı cəmdir?', 'book', 'books', 'b']]
+    },
+    parse: Importer.lessonQuestions,
+    existing: async () => draft.questions,
+    key: Importer.lessonKey,
+    describe: q => [q.question, q.type === 'multiple_choice' ? `${q.options.join(' / ')} → ${q.answer}`
+      : q.type === 'true_false' ? (q.answer ? 'Doğrudur' : 'Yanlışdır') : q.answer],
+    add: async records => {
+      draft.questions.push(...records.map(toDraftQuestion));
+      markDirty();
+      renderQuestionEditors();
+      return { added: records.length, message: `${records.length} sual əlavə edildi. Dərc etmək üçün dərsi yadda saxlayın.` };
+    }
+  });
+
   const save = h('button', { type: 'button', class: 'btn', id: 'lessonSave', disabled: !!tableError, onclick: saveLesson }, 'Yadda saxla və dərc et');
   const revert = rows.has(node.id) && h('button', { type: 'button', class: 'btn secondary', onclick: revertLesson }, 'Fayldakı versiyaya qaytar');
 
@@ -363,9 +461,10 @@ function renderEditor() {
       h('h1', {}, node.title),
       h('p', { class: 'muted' }, section.title)),
     tableNotice(),
+    !restored && draftNotice(node.id),
     h('section', { class: 'editor-section' },
       h('h2', {}, 'Mətn'),
-      h('p', { class: 'muted' }, 'Mətni seçib yuxarıdakı düymələrlə formatlayın. Burada gördüyünüz kimi də öyrənənlərə görünəcək. Şəkil 5 MB-a qədər ola bilər.'),
+      h('p', { class: 'muted' }, 'Mətni seçib yuxarıdakı düymələrlə formatlayın. Ctrl+S (⌘S) yadda saxlayır. Burada gördüyünüz kimi də öyrənənlərə görünəcək. Şəkil 5 MB-a qədər ola bilər.'),
       text.element),
     h('section', { class: 'editor-section' },
       h('h2', {}, 'Səs yazısı'),
@@ -383,7 +482,8 @@ function renderEditor() {
           renderQuestionEditors();
           questionBox.lastElementChild.querySelector('input[type="text"]').focus();
         }
-      }, 'Sual əlavə et')),
+      }, 'Sual əlavə et'),
+      h('details', {}, h('summary', {}, 'CSV ilə toplu əlavə'), questionImport)),
     h('div', { class: 'save-bar' },
       save, revert,
       h('p', { class: 'status', id: 'lessonStatus', role: 'status' }))));
@@ -485,6 +585,7 @@ async function saveLesson() {
     if (error) throw new Error(failText('Yadda saxlanmadı', error));
 
     rows.set(nodeId, row);
+    clearDraft(nodeId);
     if (previousPath && previousPath !== storagePath(row.audio_url)) await removeAudio(previousPath);
     await removeUnusedImages(previousImages);
 
@@ -514,6 +615,8 @@ async function revertLesson() {
   editor.busy = false;
   if (error) return setStatus('lessonStatus', failText('Silinmədi', error), 'bad');
   rows.delete(nodeId);
+  clearDraft(nodeId);
+  editor.dirty = false;
   await removeAudio(path);
   await removeUnusedImages(pictures);
   openTopic(nodeId, { force: true });
@@ -533,9 +636,14 @@ let editingId = null;
 let searchTerm = '';
 let searchTimer = null;
 
+const NO_CATEGORY = '__none__';
+
 async function loadQuestions() {
-  let query = db.from('review_questions').select('*', { count: 'exact' }).order('created_at', { ascending: false });
+  let query = db.from('review_questions').select('*', { count: 'exact' }).order('created_at', { ascending: false }).order('id');
   if (searchTerm) query = query.ilike('question', `%${searchTerm}%`);
+  const category = $('qFilter').value;
+  if (category === NO_CATEGORY) query = query.is('category', null);
+  else if (category) query = query.eq('category', category);
   const start = currentPage * PAGE_SIZE;
   const { data, error, count } = await query.range(start, start + PAGE_SIZE - 1);
   if (error) return setStatus('qCount', failText('Suallar yüklənmədi', error), 'bad');
@@ -552,16 +660,91 @@ async function loadQuestions() {
 }
 
 async function loadCategoryList() {
-  const { data, error } = await db.from('review_questions').select('category').not('category', 'is', null);
+  const { data, error } = await fetchAll(() => db.from('review_questions').select('category').not('category', 'is', null).order('id'));
   if (error) return;
   const categories = [...new Set(data.map(q => q.category).filter(Boolean))].sort();
   $('qCategoryList').replaceChildren(...categories.map(c => h('option', { value: c })));
+  fillFilter('qFilter', categories, [[NO_CATEGORY, 'Kateqoriyasız']]);
 }
+
+// Keeps the chosen category while the choices are rebuilt.
+function fillFilter(id, categories, extra = []) {
+  const select = $(id);
+  const chosen = select.value;
+  select.replaceChildren(...[['', 'Bütün kateqoriyalar'], ...categories.map(c => [c, c]), ...extra]
+    .map(([value, label]) => h('option', { value }, label)));
+  select.value = chosen;
+  if (select.selectedIndex < 0) select.value = '';
+}
+fillFilter('qFilter', [], [[NO_CATEGORY, 'Kateqoriyasız']]);
+fillFilter('vocabFilter', []);
+
+$('qFilter').addEventListener('change', () => { currentPage = 0; loadQuestions(); });
+
+const allQuestions = async () => {
+  const { data, error } = await fetchAll(() => db.from('review_questions').select('*').order('id'));
+  if (error) throw new Error(failText('Suallar oxunmadı', error));
+  return data;
+};
+
+$('qExportBtn').addEventListener('click', async () => {
+  try {
+    const data = await allQuestions();
+    downloadCsv('tekrar-suallari.csv', [['Sual', 'A', 'B', 'C', 'D', 'E', 'Düzgün', 'Kateqoriya'],
+      ...data.map(q => [q.question, ...OPTION_KEYS.map(k => q[`option_${k}`]), q.correct, q.category])]);
+  } catch (e) {
+    showToast(e.message);
+  }
+});
+
+// Adds rows in groups and offers to remove exactly what this import added.
+async function insertMany(table, records, reload) {
+  const ids = [];
+  let failure = null;
+  for (let at = 0; at < records.length; at += IMPORT_CHUNK) {
+    const { data, error } = await db.from(table).insert(records.slice(at, at + IMPORT_CHUNK)).select('id');
+    if (error) { failure = failText('Əlavə edilmədi', error); break; }
+    ids.push(...data.map(row => row.id));
+  }
+  if (failure && !ids.length) throw new Error(failure);
+  reload();
+  return {
+    added: ids.length,
+    failed: !!failure,
+    message: failure
+      ? `${ids.length} sətir əlavə edildi, qalanı yox. ${failure} Faylı yenidən seçsəniz, əlavə olunanlar keçiləcək.`
+      : `${ids.length} sətir əlavə edildi.`,
+    undo: async () => {
+      // Deleted in small groups: the ids travel in the request address.
+      for (let at = 0; at < ids.length; at += 100) {
+        const { error } = await db.from(table).delete().in('id', ids.slice(at, at + 100));
+        if (error) throw new Error(failText('Hamısı silinmədi', error));
+      }
+      reload();
+      return `${ids.length} sətir silindi.`;
+    }
+  };
+}
+
+$('qImport').replaceChildren(bulkImporter({
+  help: 'Sütunlar: Sual, A, B, C, D, E (boş ola bilər), düzgün hərf. Başlıq sətri yazsanız (Sual, A, B, C, D, E, Düzgün, Kateqoriya), kateqoriyanı hər sətirdə ayrıca verə bilərsiniz.',
+  template: {
+    name: 'tekrar-suallari-numune.csv',
+    rows: [['Sual', 'A', 'B', 'C', 'D', 'E', 'Düzgün', 'Kateqoriya'], ['She ___ to school.', 'go', 'goes', 'going', 'gone', '', 'b', 'Verbs']]
+  },
+  category: { label: 'Kateqoriya (sətirdə yoxdursa)', list: 'qCategoryList' },
+  parse: Importer.reviewQuestions,
+  existing: allQuestions,
+  key: Importer.reviewKey,
+  describe: q => [q.question, OPTION_KEYS.filter(k => q[`option_${k}`]).map(k =>
+    h('span', { class: k === q.correct ? 'is-correct' : undefined }, `${k.toUpperCase()}. ${q[`option_${k}`]}${k === q.correct ? ' (düzgün)' : ''}`))],
+  add: records => insertMany('review_questions', records, loadQuestions)
+}));
 
 function renderQuestions(questions) {
   const list = $('qList');
   if (!questions.length) {
-    list.replaceChildren(h('li', { class: 'empty' }, searchTerm ? 'Axtarışa uyğun sual tapılmadı.' : 'Hələ sual yoxdur.'));
+    list.replaceChildren(h('li', { class: 'empty' }, searchTerm || $('qFilter').value ? 'Axtarışa uyğun sual tapılmadı.' : 'Hələ sual yoxdur.'));
     return $('qPager').replaceChildren();
   }
 
@@ -646,6 +829,11 @@ $('questionForm').addEventListener('submit', async event => {
     const { error } = wasEditing ? await table.update(record).eq('id', wasEditing) : await table.insert(record);
     if (error) return setStatus('addStatus', failText('Sual yadda saxlanmadı', error), 'bad');
     resetQuestionForm();
+    // The next question is usually in the same category.
+    if (!wasEditing) {
+      $('fCategory').value = record.category || '';
+      $('fQuestion').focus();
+    }
     setStatus('addStatus', wasEditing ? 'Yeniləndi.' : 'Əlavə edildi.', 'ok');
     loadQuestions();
   } finally {
@@ -665,124 +853,107 @@ $('bulkCategoryBtn').addEventListener('click', async () => {
   const category = $('bulkCategoryInput').value.trim();
   if (!category) return setStatus('bulkCategoryStatus', 'Kateqoriya adını yazın.', 'bad');
 
-  const { data, error: selectError } = await db.from('review_questions').select('id').is('category', null);
-  if (selectError) return setStatus('bulkCategoryStatus', failText('Suallar oxunmadı', selectError), 'bad');
-  if (!data?.length) return setStatus('bulkCategoryStatus', 'Bütün sualların kateqoriyası var.', 'ok');
-
-  setStatus('bulkCategoryStatus', `${data.length} sual yenilənir…`);
-  const { error } = await db.from('review_questions').update({ category }).in('id', data.map(q => q.id));
+  setStatus('bulkCategoryStatus', 'Yenilənir…');
+  const { error, count } = await db.from('review_questions').update({ category }, { count: 'exact' }).is('category', null);
   if (error) return setStatus('bulkCategoryStatus', failText('Kateqoriya təyin edilmədi', error), 'bad');
-  setStatus('bulkCategoryStatus', `${data.length} sual "${category}" kateqoriyasına keçirildi.`, 'ok');
+  if (!count) return setStatus('bulkCategoryStatus', 'Bütün sualların kateqoriyası var.', 'ok');
+  setStatus('bulkCategoryStatus', `${count} sual "${category}" kateqoriyasına keçirildi.`, 'ok');
   loadQuestions();
-});
-
-// Quote-aware CSV/TSV tokenizer, so a quoted cell with a line break
-// (wrapped text pasted from Sheets) does not split its row.
-function tokenizeDelimited(text, delimiter) {
-  const out = [];
-  let row = [];
-  let cell = '';
-  let quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (quoted) {
-      if (ch !== '"') cell += ch;
-      else if (text[i + 1] === '"') { cell += '"'; i++; }
-      else quoted = false;
-    } else if (ch === '"') quoted = true;
-    else if (ch === delimiter) { row.push(cell.trim()); cell = ''; }
-    else if (ch === '\n') { row.push(cell.trim()); cell = ''; out.push(row); row = []; }
-    else if (ch !== '\r') cell += ch;
-  }
-  if (cell.length || row.length) { row.push(cell.trim()); out.push(row); }
-  return out.filter(r => r.some(c => c !== ''));
-}
-
-let pendingRecords = null;
-
-function clearBulkPreview() {
-  pendingRecords = null;
-  $('bulkPreview').replaceChildren();
-  $('bulkConfirmBtn').hidden = true;
-}
-
-$('bulkPaste').addEventListener('input', clearBulkPreview);
-
-$('bulkPreviewBtn').addEventListener('click', () => {
-  const raw = $('bulkPaste').value.trim();
-  clearBulkPreview();
-  if (!raw) return setStatus('bulkStatus', 'Mətn boşdur.', 'bad');
-
-  const parsed = tokenizeDelimited(raw, raw.includes('\t') ? '\t' : ',').filter(r => r.length >= 6);
-  if (!parsed.length) return setStatus('bulkStatus', 'Format yanlışdır: ən azı 6 sütun lazımdır.', 'bad');
-
-  const records = [];
-  for (const cells of parsed) {
-    // The last column is the correct letter; everything between the question and it is an option.
-    const correct = cells[cells.length - 1].toLowerCase().trim();
-    if (!OPTION_KEYS.includes(correct)) return setStatus('bulkStatus', `Yanlış cavab hərfi: "${correct}". a, b, c, d və ya e olmalıdır.`, 'bad');
-    const options = cells.slice(1, -1);
-    records.push({
-      question: cells[0],
-      option_a: options[0] || '', option_b: options[1] || '',
-      option_c: options[2] || '', option_d: options[3] || '',
-      option_e: options[4] || null,
-      correct
-    });
-  }
-
-  $('bulkPreview').replaceChildren(...records.map(r => h('li', {},
-    h('div', { class: 'row-body' },
-      h('p', { class: 'row-title' }, r.question),
-      h('p', { class: 'row-options' }, OPTION_KEYS.filter(k => r[`option_${k}`]).map(k =>
-        h('span', { class: k === r.correct ? 'is-correct' : undefined }, `${k.toUpperCase()}. ${r[`option_${k}`]}${k === r.correct ? ' (düzgün)' : ''}`)))))));
-  pendingRecords = records;
-  $('bulkConfirmBtn').hidden = false;
-  setStatus('bulkStatus', `${records.length} sual tapıldı. Yoxlayıb təsdiqləyin.`);
-});
-
-$('bulkConfirmBtn').addEventListener('click', async () => {
-  const button = $('bulkConfirmBtn');
-  if (button.disabled || !pendingRecords?.length) return;
-  button.disabled = true;
-  try {
-    const count = pendingRecords.length;
-    setStatus('bulkStatus', `${count} sual əlavə edilir…`);
-    const { error } = await db.from('review_questions').insert(pendingRecords);
-    if (error) {
-      return setStatus('bulkStatus', failText('Suallar əlavə edilmədi', error), 'bad');
-    }
-    $('bulkPaste').value = '';
-    clearBulkPreview();
-    setStatus('bulkStatus', `${count} sual əlavə edildi.`, 'ok');
-    loadQuestions();
-  } finally {
-    button.disabled = false;
-  }
 });
 
 // ── Words ────────────────────────────────────────────────
 
+const VOCAB_PAGE_SIZE = 50;
+const VOCAB_FIELDS = ['vEmoji', 'vEnglish', 'vAz', 'vCategory', 'vImageUrl'];
+const VOCAB_UPDATE_MIGRATION = 'ingilisce/migrations/2026-12-01-vocab-update.sql';
+
+let vocab = [];
+let vocabPage = 0;
+let editingWordId = null;
+
+const allWords = async () => {
+  const { data, error } = await fetchAll(() => db.from('vocab_items').select('*').order('category').order('english').order('id'));
+  if (error) throw new Error(failText('Sözlər yüklənmədi', error));
+  return data;
+};
+
 async function loadVocabItems() {
-  const { data, error } = await db.from('vocab_items').select('*').order('category').order('english');
-  const list = $('vocabList');
-  if (error) return list.replaceChildren(h('li', { class: 'empty' }, failText('Sözlər yüklənmədi', error)));
-
-  $('vocabCount').textContent = `${data.length} söz`;
-  if (!data.length) return list.replaceChildren(h('li', { class: 'empty' }, 'Hələ söz əlavə edilməyib.'));
-
-  const categories = [...new Set(data.map(v => v.category))];
+  try {
+    vocab = await allWords();
+  } catch (e) {
+    return $('vocabList').replaceChildren(h('li', { class: 'empty' }, e.message));
+  }
+  const categories = [...new Set(vocab.map(v => v.category))].sort();
   $('categoryList').replaceChildren(...categories.map(c => h('option', { value: c })));
-
-  list.replaceChildren(...data.map(v => h('li', {},
-    h('span', { class: 'row-emoji', 'aria-hidden': 'true' }, v.emoji),
-    h('div', { class: 'row-body' },
-      h('p', { class: 'row-title', lang: 'en' }, v.english),
-      h('p', { class: 'muted' }, v.azerbaijani),
-      h('span', { class: 'row-tag' }, v.category)),
-    h('div', { class: 'row-actions' },
-      h('button', { type: 'button', class: 'btn danger small', onclick: () => deleteVocabItem(v.id) }, 'Sil')))));
+  fillFilter('vocabFilter', categories);
+  renderVocab();
 }
+
+function renderVocab() {
+  const term = $('vocabSearch').value.trim().toLocaleLowerCase('az');
+  const category = $('vocabFilter').value;
+  const found = vocab.filter(v => (!category || v.category === category) &&
+    (!term || `${v.english} ${v.azerbaijani}`.toLocaleLowerCase('az').includes(term)));
+
+  $('vocabCount').textContent = found.length === vocab.length ? `${vocab.length} söz` : `${found.length} / ${vocab.length} söz`;
+  const pages = Math.max(1, Math.ceil(found.length / VOCAB_PAGE_SIZE));
+  vocabPage = Math.min(vocabPage, pages - 1);
+
+  const list = $('vocabList');
+  if (!found.length) {
+    list.replaceChildren(h('li', { class: 'empty' }, vocab.length ? 'Axtarışa uyğun söz tapılmadı.' : 'Hələ söz əlavə edilməyib.'));
+  } else {
+    list.replaceChildren(...found.slice(vocabPage * VOCAB_PAGE_SIZE, (vocabPage + 1) * VOCAB_PAGE_SIZE).map(v => h('li', {},
+      h('span', { class: 'row-emoji', 'aria-hidden': 'true' }, v.emoji),
+      h('div', { class: 'row-body' },
+        h('p', { class: 'row-title', lang: 'en' }, v.english),
+        h('p', { class: 'muted' }, v.azerbaijani),
+        h('span', { class: 'row-tag' }, v.category)),
+      h('div', { class: 'row-actions' },
+        h('button', { type: 'button', class: 'btn secondary small', onclick: () => editWord(v) }, 'Düzəlt'),
+        h('button', { type: 'button', class: 'btn danger small', onclick: () => deleteVocabItem(v.id) }, 'Sil')))));
+  }
+
+  const move = step => { vocabPage += step; renderVocab(); $('vocabList').scrollIntoView({ block: 'start' }); };
+  $('vocabPager').replaceChildren(...(pages <= 1 ? [] : [
+    h('button', { type: 'button', class: 'btn secondary small', disabled: vocabPage === 0, onclick: () => move(-1) }, 'Əvvəlki'),
+    h('span', {}, `${vocabPage + 1} / ${pages}`),
+    h('button', { type: 'button', class: 'btn secondary small', disabled: vocabPage >= pages - 1, onclick: () => move(1) }, 'Növbəti')]));
+}
+
+$('vocabSearch').addEventListener('input', () => { vocabPage = 0; renderVocab(); });
+$('vocabFilter').addEventListener('change', () => { vocabPage = 0; renderVocab(); });
+
+$('vocabExportBtn').addEventListener('click', async () => {
+  try {
+    const data = await allWords();
+    downloadCsv('sozler.csv', [['Emoji', 'İngiliscə', 'Azərbaycanca', 'Kateqoriya', 'Şəkil'],
+      ...data.map(v => [v.emoji, v.english, v.azerbaijani, v.category, v.image_url])]);
+  } catch (e) {
+    showToast(e.message);
+  }
+});
+
+function resetVocabForm() {
+  editingWordId = null;
+  VOCAB_FIELDS.forEach(id => { $(id).value = ''; });
+  $('vocabFormTitle').textContent = 'Yeni söz';
+  $('vocabSaveBtn').textContent = 'Əlavə et';
+  $('vocabCancelBtn').hidden = true;
+}
+
+function editWord(v) {
+  editingWordId = v.id;
+  [v.emoji, v.english, v.azerbaijani, v.category, v.image_url].forEach((value, i) => { $(VOCAB_FIELDS[i]).value = value || ''; });
+  $('vocabFormTitle').textContent = 'Sözü düzəlt';
+  $('vocabSaveBtn').textContent = 'Yadda saxla';
+  $('vocabCancelBtn').hidden = false;
+  setStatus('vocabAddStatus', '');
+  $('vocabForm').scrollIntoView({ block: 'start' });
+  $('vEnglish').focus({ preventScroll: true });
+}
+
+$('vocabCancelBtn').addEventListener('click', () => { resetVocabForm(); setStatus('vocabAddStatus', ''); });
 
 $('vocabForm').addEventListener('submit', async event => {
   event.preventDefault();
@@ -797,15 +968,27 @@ $('vocabForm').addEventListener('submit', async event => {
   if (!record.emoji || !record.english || !record.azerbaijani || !record.category) {
     return setStatus('vocabAddStatus', 'Emoji, ingiliscə, azərbaycanca və kateqoriya mütləqdir.', 'bad');
   }
-  const button = $('vocabForm').querySelector('button');
+  const button = $('vocabSaveBtn');
   if (button.disabled) return;
+  const wasEditing = editingWordId;
   button.disabled = true;
-  setStatus('vocabAddStatus', 'Əlavə edilir…');
+  setStatus('vocabAddStatus', 'Yadda saxlanılır…');
   try {
-    const { error } = await db.from('vocab_items').insert(record);
-    if (error) return setStatus('vocabAddStatus', failText('Söz əlavə edilmədi', error), 'bad');
-    ['vEmoji', 'vEnglish', 'vAz', 'vCategory', 'vImageUrl'].forEach(id => { $(id).value = ''; });
-    setStatus('vocabAddStatus', 'Əlavə edildi.', 'ok');
+    const table = db.from('vocab_items');
+    const { data, error } = wasEditing
+      ? await table.update(record).eq('id', wasEditing).select('id')
+      : await table.insert(record);
+    if (error) return setStatus('vocabAddStatus', failText('Söz yadda saxlanmadı', error), 'bad');
+    // Without an update policy the database changes nothing and reports no error.
+    if (wasEditing && !data.length) {
+      return setStatus('vocabAddStatus', `Dəyişiklik saxlanmadı: ${VOCAB_UPDATE_MIGRATION} faylını Supabase → SQL Editor-də işə salın.`, 'bad');
+    }
+    resetVocabForm();
+    if (!wasEditing) {
+      $('vCategory').value = record.category;
+      $('vEmoji').focus();
+    }
+    setStatus('vocabAddStatus', wasEditing ? 'Yeniləndi.' : 'Əlavə edildi.', 'ok');
     loadVocabItems();
   } finally {
     button.disabled = false;
@@ -816,5 +999,20 @@ async function deleteVocabItem(id) {
   if (!confirm('Bu sözü silmək istəyirsiniz?')) return;
   const { error } = await db.from('vocab_items').delete().eq('id', id);
   if (error) return showToast(failText('Silinmədi', error));
+  if (editingWordId === id) resetVocabForm();
   loadVocabItems();
 }
+
+$('vocabImport').replaceChildren(bulkImporter({
+  help: 'Sütunlar: Emoji, İngiliscə, Azərbaycanca, Kateqoriya. Söz oyununda emoji sözün şəklidir, ona görə hər sözə uyğun emoji yazın.',
+  template: {
+    name: 'sozler-numune.csv',
+    rows: [['Emoji', 'İngiliscə', 'Azərbaycanca', 'Kateqoriya'], ['🍎', 'apple', 'alma', 'food'], ['🐱', 'cat', 'pişik', 'animals']]
+  },
+  category: { label: 'Kateqoriya (sətirdə yoxdursa)', list: 'categoryList' },
+  parse: Importer.words,
+  existing: allWords,
+  key: Importer.wordKey,
+  describe: w => [`${w.emoji} ${w.english}`, `${w.azerbaijani} · ${w.category}`],
+  add: records => insertMany('vocab_items', records, loadVocabItems)
+}));
