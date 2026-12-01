@@ -121,13 +121,6 @@ progress::-moz-progress-bar { background: var(--blue); }
 .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; text-decoration: none; font-size: 1rem; }
 .back:hover { text-decoration: underline; }
 .lesson h1 { font-size: 2.25rem; margin: 8px 0 20px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); overflow-wrap: anywhere; }
-.lesson-body { line-height: 1.65; overflow-wrap: anywhere; }
-.lesson-body > * + * { margin-top: 14px; }
-.lesson-body h2 { margin-top: 36px; font-size: 1.25rem; color: var(--blue); }
-.lesson-body ul, .lesson-body ol { padding-left: 1.4em; }
-.lesson-body li { padding: 3px 0 3px 4px; }
-.lesson-body li::marker { color: var(--blue); font-weight: 700; }
-.lesson-body ol + ul { margin-top: 4px; margin-left: 1.4em; }
 
 .player { display: flex; align-items: center; gap: 14px; background: var(--blue-tint); border-radius: var(--r-lg); padding: 10px 16px 10px 10px; margin-bottom: 24px; }
 .play { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border: 0; border-radius: 50%; background: var(--blue); color: #fff; cursor: pointer; }

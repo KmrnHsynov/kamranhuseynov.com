@@ -1,0 +1,37 @@
+/* Lesson text, as the learner reads it and as the admin types it. */
+
+.lesson-body { line-height: 1.65; overflow-wrap: anywhere; }
+.lesson-body > * + * { margin-top: 14px; }
+.lesson-body h2 { margin-top: 36px; font-size: 1.25rem; color: var(--blue); }
+.lesson-body h3 { margin-top: 24px; font-size: 1.0625rem; }
+.lesson-body > h2:first-child, .lesson-body > h3:first-child { margin-top: 0; }
+.lesson-body ul, .lesson-body ol { padding-left: 1.4em; }
+.lesson-body li { padding: 3px 0 3px 4px; }
+.lesson-body li::marker { color: var(--blue); font-weight: 700; }
+.lesson-body ol + ul { margin-top: 4px; margin-left: 1.4em; }
+
+.lesson-body .al-center { text-align: center; }
+.lesson-body .al-right { text-align: right; }
+
+/* Same values as TEXT_COLORS and HIGHLIGHTS in rich.js. */
+.lesson-body .c-blue { color: #1d4ed8; }
+.lesson-body .c-red { color: #c0262c; }
+.lesson-body .c-green { color: #17663a; }
+.lesson-body .c-orange { color: #b45309; }
+.lesson-body .c-purple { color: #7e22ce; }
+.lesson-body .bg-yellow { background: #fff1a8; }
+.lesson-body .bg-green { background: #cdeccf; }
+.lesson-body .bg-blue { background: #cfe0fc; }
+.lesson-body .bg-pink { background: #fbd5e3; }
+
+.lesson-body img { display: block; max-width: 100%; height: auto; margin-inline: auto; border-radius: var(--r); }
+.lesson-body img.img-s { width: 35%; }
+.lesson-body img.img-m { width: 65%; }
+
+.lesson-body .table-wrap { overflow-x: auto; }
+.lesson-body table { width: 100%; border-collapse: collapse; }
+.lesson-body th, .lesson-body td { min-width: 4.5em; padding: 7px 10px; border: 1px solid var(--field-line); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.lesson-body th { background: var(--blue-tint); font-weight: 700; }
+.lesson-body :is(th, td).al-center { text-align: center; }
+.lesson-body :is(th, td).al-right { text-align: right; }
+.lesson-body :is(th, td) > * + * { margin-top: 6px; }

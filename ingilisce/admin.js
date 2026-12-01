@@ -1,5 +1,6 @@
 // İngiliscə Öyrən: admin panel.
-// `db` comes from config.js, `Content` from content.js, `h` from ui.js.
+// `db` comes from config.js, `Content` from content.js, `h` from ui.js,
+// `Rich` from rich.js, `richEditor` from editor.js.
 // Write access is enforced by the database (RLS + is_admin()), not by this page.
 
 const $ = id => document.getElementById(id);
@@ -7,6 +8,8 @@ const $ = id => document.getElementById(id);
 const AUDIO_BUCKET = 'lesson-audio';
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 const MIGRATION = 'ingilisce/migrations/2026-11-27-lesson-content.sql';
+const IMAGE_BUCKET = 'lesson-images';
+const IMAGE_MIGRATION = 'ingilisce/migrations/2026-12-01-lesson-images.sql';
 
 function setStatus(id, message, kind) {
   const el = typeof id === 'string' ? $(id) : id;
@@ -224,6 +227,7 @@ function openTopic(nodeId, { force } = {}) {
     lesson: node.lesson || '',
     audio: node.audio || '',
     file: null,
+    images: new Map(),          // blob: URL → picture file waiting to be uploaded
     questions: (node.questions || []).map(toDraftQuestion)
   };
   renderTopicList();
@@ -244,22 +248,15 @@ function renderEditor() {
   const section = outline.sections.find(s => s.nodes.includes(node));
   const draft = editor.draft;
 
-  // Text, with a preview that uses the same formatter as the learner page.
-  const textarea = h('textarea', {
-    class: 'lesson-input', id: 'lessonText', 'aria-label': 'Dərsin mətni',
-    oninput: () => { draft.lesson = textarea.value; markDirty(); }
+  // The saved string is only replaced once the admin changes something.
+  draft.edited = false;
+  const text = richEditor({
+    text: draft.lesson,
+    images: draft.images,
+    onChange: () => { draft.edited = true; markDirty(); },
+    onError: showToast
   });
-  textarea.value = draft.lesson;
-  const preview = h('div', { class: 'preview', hidden: true });
-  const writeTab = h('button', { type: 'button', 'aria-pressed': 'true', onclick: () => setPreview(false) }, 'Mətn');
-  const previewTab = h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => setPreview(true) }, 'Önizləmə');
-  function setPreview(on) {
-    writeTab.setAttribute('aria-pressed', String(!on));
-    previewTab.setAttribute('aria-pressed', String(on));
-    textarea.hidden = on;
-    preview.hidden = !on;
-    if (on) Content.renderLesson(preview, textarea.value);
-  }
+  draft.read = () => draft.edited ? text.value() : draft.lesson.trim();
 
   const audioBox = h('div');
   const questionBox = h('div');
@@ -368,9 +365,8 @@ function renderEditor() {
     tableNotice(),
     h('section', { class: 'editor-section' },
       h('h2', {}, 'Mətn'),
-      h('p', { class: 'muted' }, 'Sətri "-" ilə başlasanız siyahı, "1." ilə başlasanız nömrəli siyahı olur. BÖYÜK HƏRFLƏ yazılmış qısa sətir alt başlıqdır.'),
-      h('div', { class: 'tabs', role: 'group', 'aria-label': 'Mətn görünüşü' }, writeTab, previewTab),
-      textarea, preview),
+      h('p', { class: 'muted' }, 'Mətni seçib yuxarıdakı düymələrlə formatlayın. Burada gördüyünüz kimi də öyrənənlərə görünəcək. Şəkil 5 MB-a qədər ola bilər.'),
+      text.element),
     h('section', { class: 'editor-section' },
       h('h2', {}, 'Səs yazısı'),
       h('p', { class: 'muted' }, 'MP3, M4A, OGG və ya WAV, ən çoxu 20 MB.'),
@@ -414,6 +410,42 @@ async function uploadAudio(nodeId, file) {
   return { path, url: db.storage.from(AUDIO_BUCKET).getPublicUrl(path).data.publicUrl };
 }
 
+// Storage paths of the uploaded pictures a lesson refers to.
+function imagePaths(lesson) {
+  return [...String(lesson || '').matchAll(new RegExp(`/${IMAGE_BUCKET}/([^"?#]+)`, 'g'))].map(m => decodeURIComponent(m[1]));
+}
+
+// Removes pictures no saved lesson uses any more (one may be copied into several).
+async function removeUnusedImages(paths) {
+  const used = new Set([...rows.values()].flatMap(row => imagePaths(row.lesson)));
+  const unused = [...new Set(paths)].filter(path => !used.has(path));
+  if (!unused.length) return;
+  const { error } = await db.storage.from(IMAGE_BUCKET).remove(unused);
+  if (error) console.error('old pictures not removed:', error);
+}
+
+// Uploads the new pictures in `lesson` and puts their public addresses in place.
+// `uploaded` collects the paths, so a failed save can remove them.
+async function uploadImages(nodeId, lesson, images, uploaded) {
+  const folder = nodeId.replace(/[^a-zA-Z0-9._-]/g, '_');
+  let result = lesson;
+  for (const [url, file] of images) {
+    if (!result.includes(url)) continue;
+    const path = `${folder}/${Date.now()}-${uploaded.length}.${file.type.split('/')[1]}`;
+    const { error } = await db.storage.from(IMAGE_BUCKET).upload(path, file, { contentType: file.type });
+    if (error) {
+      throw new Error(/bucket not found/i.test(error.message)
+        ? `Şəkil yükləmək üçün baza hələ hazır deyil: ${IMAGE_MIGRATION} faylını Supabase → SQL Editor-də bir dəfə işə salın.`
+        : failText('Şəkil yüklənmədi', error));
+    }
+    uploaded.push(path);
+    result = result.replaceAll(url, db.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl);
+  }
+  // A blob: address that was not uploaded would be a broken picture for learners.
+  if (result.includes('src="blob:')) throw new Error('Mətndəki bir şəkil tapılmadı. Onu silib yenidən əlavə edin.');
+  return result;
+}
+
 async function saveLesson() {
   const status = $('lessonStatus');
   const { nodeId, draft } = editor;
@@ -427,18 +459,21 @@ async function saveLesson() {
     return setStatus(status, e.message, 'bad');
   }
 
-  const lesson = draft.lesson.trim();
+  let lesson = draft.read();
   if (!lesson && !draft.audio && !draft.file &&
       !confirm('Mətn və səs boşdur: bu mövzu öyrənənlərə görünməyəcək. Yadda saxlanılsın?')) return;
 
   editor.busy = true;
   $('lessonSave').disabled = true;
-  setStatus(status, draft.file ? 'Səs yüklənir…' : 'Yadda saxlanılır…');
+  setStatus(status, draft.file || draft.images.size ? 'Fayllar yüklənir…' : 'Yadda saxlanılır…');
 
   let uploaded = null;
+  const newImages = [];
   try {
+    lesson = await uploadImages(nodeId, lesson, draft.images, newImages);
     if (draft.file) uploaded = await uploadAudio(nodeId, draft.file);
     const previousPath = storagePath(rows.get(nodeId)?.audio_url);
+    const previousImages = imagePaths(rows.get(nodeId)?.lesson);
     const row = {
       node_id: nodeId,
       lesson,
@@ -451,6 +486,7 @@ async function saveLesson() {
 
     rows.set(nodeId, row);
     if (previousPath && previousPath !== storagePath(row.audio_url)) await removeAudio(previousPath);
+    await removeUnusedImages(previousImages);
 
     editor.busy = false;
     editor.dirty = false;
@@ -461,6 +497,7 @@ async function saveLesson() {
   } catch (e) {
     console.error('saveLesson failed:', e);
     if (uploaded) await removeAudio(uploaded.path);
+    if (newImages.length) await removeUnusedImages(newImages);
     editor.busy = false;
     $('lessonSave').disabled = false;
     setStatus(status, e.message, 'bad');
@@ -472,11 +509,13 @@ async function revertLesson() {
   if (editor.busy || !confirm('Admin paneldə yazdığınız versiya silinəcək. Davam edilsin?')) return;
   editor.busy = true;
   const path = storagePath(rows.get(nodeId)?.audio_url);
+  const pictures = imagePaths(rows.get(nodeId)?.lesson);
   const { error } = await db.from('lesson_content').delete().eq('node_id', nodeId);
   editor.busy = false;
   if (error) return setStatus('lessonStatus', failText('Silinmədi', error), 'bad');
   rows.delete(nodeId);
   await removeAudio(path);
+  await removeUnusedImages(pictures);
   openTopic(nodeId, { force: true });
   setStatus('lessonStatus', 'Fayldakı versiya bərpa edildi.', 'ok');
 }

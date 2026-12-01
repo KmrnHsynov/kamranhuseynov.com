@@ -352,7 +352,7 @@ function renderLesson(nodeId) {
   setChrome('course', node.title);
 
   const body = h('div', { class: 'lesson-body' });
-  Content.renderLesson(body, node.lesson);
+  Rich.render(body, node.lesson);
 
   const questionCount = node.questions?.length || 0;
   let action;
