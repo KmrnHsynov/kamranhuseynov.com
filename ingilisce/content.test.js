@@ -46,3 +46,24 @@ test('bad questions are rejected with the question number', () => {
   assert.throws(() => cleanQuestions([{ type: 'true_false', question: 'q' }]), /Sual 1/);
   assert.throws(() => cleanQuestions([{ type: 'fill_blank', question: 'q', answer: ' ' }]), /cavab/);
 });
+
+test('a chosen level opens earlier topics without completing them', () => {
+  const { placement, topicStatus, LEVELS } = require('./content.js');
+  const order = normal.sections.map(s => s.id);
+  for (const level of LEVELS) assert.ok(order.includes(level.section), level.section);
+
+  const sections = [{ id: 'a', nodes: [{ id: 'a1' }, { id: 'a2' }] }, { id: 'c', nodes: [{ id: 'c1' }, { id: 'c2' }] }];
+  const statuses = info => ['a1', 'a2', 'c1', 'c2'].map(id => topicStatus(id, info));
+  const all = ['a', 'b', 'c', 'd'];
+
+  assert.deepStrictEqual(statuses(placement(sections, all, null, [])), ['current', 'locked', 'locked', 'locked']);
+  // "b" has nothing published, so the learner lands on the next section that has.
+  const placed = placement(sections, all, 'b', []);
+  assert.deepStrictEqual(statuses(placed), ['open', 'open', 'current', 'locked']);
+  assert.strictEqual(placed.completed, 0);
+  // Nothing at or after the start is published: begin at the beginning.
+  assert.deepStrictEqual(statuses(placement(sections, all, 'd', [])), ['current', 'locked', 'locked', 'locked']);
+  // Everything from the start is done, the earlier ones stay open.
+  const finished = placement(sections, all, 'c', ['c1', 'c2']);
+  assert.deepStrictEqual([statuses(finished), finished.next], [['open', 'open', 'done', 'done'], null]);
+});

@@ -98,7 +98,40 @@
     });
   }
 
-  const api = { parseLesson, splitTitle, hasContent, applyRow, mergeCurriculum, cleanQuestions };
+  // What a new learner can say about their English, and the section each starts at.
+  // Add a level when the lessons it would start at are written.
+  const LEVELS = [
+    { id: 'new', label: 'Yeni başlayıram', note: 'İngilis dilinə təzə başlayıram', section: 'fonetika' },
+    { id: 'reader', label: 'Oxuya bilirəm', note: 'İngiliscə sözləri oxuya bilirəm', section: 'isim' },
+    { id: 'nouns', label: 'İsimləri bilirəm', note: 'İsim mövzusu mənə tanışdır', section: 'sifet' }
+  ];
+
+  // Where a learner stands. `sections` are the published ones; `order` lists every
+  // section id of the course, so that a start section with nothing in it still counts.
+  // `skipped` holds the topics before the start: open to read, but not completed.
+  function placement(sections, order, startSection, completed) {
+    const done = new Set(completed);
+    const nodes = sections.flatMap(s => s.nodes);
+    const start = order.indexOf(startSection);
+    let skipped = new Set(sections.filter(s => order.indexOf(s.id) < start).flatMap(s => s.nodes).map(n => n.id));
+    // Nothing published from the start onwards: begin at the beginning instead.
+    if (skipped.size === nodes.length) skipped = new Set();
+    return {
+      done,
+      skipped,
+      total: nodes.length,
+      completed: nodes.filter(n => done.has(n.id)).length,
+      next: nodes.find(n => !done.has(n.id) && !skipped.has(n.id)) || null
+    };
+  }
+
+  function topicStatus(id, { done, skipped, next }) {
+    if (done.has(id)) return 'done';
+    if (next && next.id === id) return 'current';
+    return skipped.has(id) ? 'open' : 'locked';
+  }
+
+  const api = { parseLesson, splitTitle, hasContent, applyRow, mergeCurriculum, cleanQuestions, LEVELS, placement, topicStatus };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Content = api;
 

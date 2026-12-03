@@ -88,6 +88,7 @@
 }
 .entry.done .mark { background: var(--blue); border-color: var(--blue); color: #fff; }
 .entry.current .mark { border: 3px solid var(--red); color: var(--red); }
+.entry.open .mark { border-color: var(--blue); color: var(--blue); }
 .entry-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .entry-title { font-family: var(--serif); font-weight: 600; font-size: 1.1875rem; line-height: 1.35; overflow-wrap: anywhere; }
 .entry.locked .entry-title { color: var(--ink-2); font-weight: 600; }
@@ -181,6 +182,13 @@ input.fill.wrong { background: var(--red-tint); border-color: var(--red); color:
 .setup h1, .result h1 { margin-bottom: 8px; }
 .result h1:focus { outline: none; }
 .setup > .btn { margin-top: 28px; min-width: 200px; }
+.level-form h1 { overflow-wrap: anywhere; }
+.level-form .options { margin: 28px 0 12px; }
+.level-form legend { font-weight: 700; margin-bottom: 10px; }
+.level-form .option strong { display: block; }
+.level-form .option small { display: block; font-size: 0.9375rem; color: var(--ink-2); }
+.level-form .error-text { margin-top: 16px; }
+.level-form .result-actions .btn[type="submit"] { min-width: 200px; }
 .chips { border: 0; margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .chips legend { font-weight: 700; margin-bottom: 10px; float: left; width: 100%; }
 .chip { position: relative; cursor: pointer; }

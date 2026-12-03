@@ -8,6 +8,11 @@ let course = null;          // curriculum.json merged with lesson_content, empty
 let userId = null;
 let profileName = null;
 let selectedSection = null;
+let sectionOrder = [];      // every section id in course order, published or not
+let level = null;           // what the learner said about their English (Content.LEVELS)
+let startSection = null;    // the section that level starts at
+let levelsReady = false;    // false until the database has the level columns
+let levelPostponed = false; // saving the choice failed and the learner went on without it
 
 let viewToken = 0;          // bumped on every route change, so late async work can bail out
 let advanceTimer = null;
@@ -138,21 +143,7 @@ function resetLivesDaily() {
 const allNodes = () => course.sections.flatMap(s => s.nodes);
 const sectionOf = nodeId => course.sections.find(s => s.nodes.some(n => n.id === nodeId));
 
-function progress() {
-  const done = new Set(loadState().completedNodes);
-  const nodes = allNodes();
-  return {
-    done,
-    total: nodes.length,
-    completed: nodes.filter(n => done.has(n.id)).length,
-    next: nodes.find(n => !done.has(n.id)) || null
-  };
-}
-
-function nodeStatus(node, { done, next }) {
-  if (done.has(node.id)) return 'done';
-  return next && next.id === node.id ? 'current' : 'locked';
-}
+const progress = () => Content.placement(course.sections, sectionOrder, startSection, loadState().completedNodes);
 
 function nodeSummary(node) {
   const parts = [];
@@ -196,12 +187,80 @@ function route() {
   const [, page, id, sub] = location.hash.split('/');
   window.scrollTo(0, 0);
 
+  // A new account chooses a level before anything else.
+  if (levelsReady && !level && !levelPostponed && !loadState().completedNodes.length) return renderLevel(true);
+
   if (page === 'ders') return sub === 'sual' ? renderQuiz(id) : renderLesson(id);
   quiz = null;
   if (page === 'tekrar') return renderReviewSetup();
   if (page === 'soz') return renderVocabSetup();
   if (page === 'sifre') return renderPasswordChange();
+  if (page === 'seviyye' && levelsReady) return renderLevel(false);
   renderCourse();
+}
+
+// ── Level ────────────────────────────────────────────────
+
+function renderLevel(welcome) {
+  setChrome(welcome ? null : 'account', welcome ? 'Xoş gəldiniz' : 'Səviyyəni dəyiş');
+  const errorBox = h('p', { class: 'error-text', role: 'alert', hidden: true });
+  const button = h('button', { class: 'btn', type: 'submit', disabled: !level }, welcome ? 'Başla' : 'Yadda saxla');
+  const later = h('button', {
+    class: 'btn secondary', type: 'button', hidden: true,
+    onclick: () => { levelPostponed = true; go('#/'); }
+  }, 'Hələlik əvvəldən başla');
+
+  const form = h('form', {
+    class: 'setup level-form',
+    onchange: () => { button.disabled = false; },
+    onsubmit: async event => {
+      event.preventDefault();
+      const picked = form.querySelector('input:checked');
+      if (!picked || button.disabled) return;
+      const choice = Content.LEVELS.find(l => l.id === picked.value);
+      const token = viewToken;
+      const label = button.textContent;
+      errorBox.hidden = true;
+      button.disabled = true;
+      button.textContent = 'Gözləyin…';
+      const { error } = await db.rpc('set_level', { p_level: choice.id, p_start_section: choice.section });
+      if (!error) {
+        level = choice.id;
+        startSection = choice.section;
+        selectedSection = null;
+      }
+      if (token !== viewToken) return;
+      if (!error) return go('#/');
+      console.error('set_level failed:', error);
+      errorBox.textContent = 'Seçim yadda saxlanmadı. İnterneti yoxlayıb yenidən cəhd edin.';
+      errorBox.hidden = false;
+      button.disabled = false;
+      button.textContent = label;
+      later.hidden = !welcome;
+    }
+  },
+  h('h1', {}, welcome ? `Xoş gəldiniz, ${profileName}!` : 'Səviyyəni dəyiş'),
+  h('p', { class: 'muted' }, welcome
+    ? 'Kursa haradan başlayacağınızı seçək.'
+    : 'Keçdiyiniz mövzular silinmir.'),
+  h('fieldset', { class: 'options' },
+    h('legend', {}, 'İngiliscəni nə qədər bilirsiniz?'),
+    Content.LEVELS.map(l => {
+      const section = course.sections.find(s => s.id === l.section);
+      return h('label', { class: 'option' },
+        h('input', { type: 'radio', name: 'level', value: l.id, checked: l.id === level }),
+        h('span', {},
+          h('strong', {}, l.label),
+          h('small', {}, section ? `${l.note}. Başlanğıc: ${Content.splitTitle(section.title).az}` : l.note)));
+    })),
+  h('p', { class: 'muted' }, welcome
+    ? 'Əvvəlki mövzular açıq qalacaq. Seçimi sonra hesab menyusundan dəyişə bilərsiniz.'
+    : 'Başlanğıcdan əvvəlki mövzular açıq qalacaq.'),
+  errorBox,
+  h('div', { class: 'result-actions' }, button, later,
+    !welcome && h('a', { class: 'btn secondary', href: '#/' }, 'Ləğv et')));
+
+  show(form);
 }
 
 // ── Course (home) ────────────────────────────────────────
@@ -236,7 +295,7 @@ function renderCourse() {
   const sectionDone = section.nodes.filter(n => info.done.has(n.id)).length;
 
   const entries = h('ol', { class: 'entries' }, section.nodes.map((node, i) => {
-    const status = nodeStatus(node, info);
+    const status = Content.topicStatus(node.id, info);
     return h('li', { class: `entry ${status}` },
       h('button', {
         type: 'button',
@@ -249,7 +308,7 @@ function renderCourse() {
         status === 'current' && h('span', { class: 'entry-meta' }, nodeSummary(node))),
       status === 'current' && h('span', { class: 'btn entry-start' }, 'Dərsə başla'),
       status === 'locked' && icon('lock'),
-      h('span', { class: 'sr-only' }, status === 'done' ? 'keçilib' : status === 'locked' ? 'bağlıdır' : 'cari mövzu')));
+      h('span', { class: 'sr-only' }, { done: 'keçilib', current: 'cari mövzu', open: 'açıqdır', locked: 'bağlıdır' }[status])));
   }));
 
   const main = h('div', { class: 'course-main' },
@@ -260,6 +319,7 @@ function renderCourse() {
     entries);
 
   const elsewhere = info.next && currentSection.id !== section.id;
+  const leftOpen = !info.next && allNodes().find(n => !info.done.has(n.id));
   const streak = currentStreak();
   const percent = Math.round((info.completed / info.total) * 100);
 
@@ -271,9 +331,16 @@ function renderCourse() {
         class: 'btn small', type: 'button',
         onclick: () => { selectedSection = currentSection.id; route(); }
       }, 'Ora qayıt')),
-    !info.next && h('section', { class: 'side-block notice' },
+    !info.next && !leftOpen && h('section', { class: 'side-block notice' },
       h('h2', {}, 'Hamısı keçilib'),
       h('p', {}, 'Bütün dərc edilmiş mövzuları tamamladınız.')),
+    leftOpen && h('section', { class: 'side-block notice' },
+      h('h2', {}, 'Əvvəlki mövzular qalıb'),
+      h('p', {}, 'Başladığınız yerdən sonrakı bütün mövzuları keçmisiniz.'),
+      h('button', {
+        class: 'btn small', type: 'button',
+        onclick: () => { selectedSection = sectionOf(leftOpen.id).id; route(); }
+      }, 'Əvvəlkilərə bax')),
     h('section', { class: 'side-block stats' },
       h('p', { class: 'stat-streak' }, streak ? `${streak} gün ardıcıl` : 'Bu gün bir mövzu keçin'),
       h('p', { class: 'stat-lives' }, h('span', {}, 'Can'), hearts(loadState().lives)),
@@ -301,7 +368,7 @@ function renderCourse() {
 function findOpenNode(nodeId) {
   const node = allNodes().find(n => n.id === nodeId);
   if (!node) return null;
-  const status = nodeStatus(node, progress());
+  const status = Content.topicStatus(node.id, progress());
   return status === 'locked' ? null : { node, status };
 }
 
@@ -570,6 +637,7 @@ function renderQuizQuestion() {
 }
 
 function completeNode(nodeId) {
+  const wasSkipped = progress().skipped.has(nodeId);
   const state = loadState();
   if (!state.completedNodes.includes(nodeId)) state.completedNodes.push(nodeId);
   state.lives = MAX_LIVES;
@@ -580,11 +648,18 @@ function completeNode(nodeId) {
   setChrome('course');
   window.scrollTo(0, 0);
 
-  const { next } = progress();
+  const info = progress();
+  // After an earlier (skipped) topic, carry on with the one that follows it.
+  const nodes = allNodes();
+  const next = wasSkipped
+    ? nodes.slice(nodes.findIndex(n => n.id === nodeId) + 1).find(n => !info.done.has(n.id))
+    : info.next;
   if (next) selectedSection = sectionOf(next.id).id;
+  const leftOpen = nodes.some(n => !info.done.has(n.id));
   resultScreen({
     title: 'Mövzu tamamlandı',
-    text: next ? `Növbəti mövzu açıldı: ${next.title}` : 'Bütün dərc edilmiş mövzuları tamamladınız.',
+    text: next ? `${wasSkipped ? 'Növbəti mövzu' : 'Növbəti mövzu açıldı'}: ${next.title}`
+      : leftOpen ? 'Başladığınız yerdən sonrakı bütün mövzuları keçmisiniz.' : 'Bütün dərc edilmiş mövzuları tamamladınız.',
     actions: [
       next && h('a', { class: 'btn', href: `#/ders/${next.id}` }, 'Növbəti dərs'),
       h('button', { class: next ? 'btn secondary' : 'btn', type: 'button', onclick: () => go('#/') }, 'Kursa qayıt')
@@ -844,7 +919,9 @@ async function signUp(name, password, confirm) {
     }
     throw error;
   }
-  return { user: data.user, profile: { display_name: name, normal_progress: [] } };
+  // The stored row tells whether the database can keep a level yet.
+  const { data: profile } = await db.from('profiles').select('*').eq('id', data.user.id).single();
+  return { user: data.user, profile: profile || { display_name: name, normal_progress: [] } };
 }
 
 async function signIn(name, password) {
@@ -940,6 +1017,11 @@ function setProfile(id, profile) {
   userId = id;
   profileName = profile.display_name;
   selectedSection = null;
+  levelsReady = 'level' in profile;
+  level = profile.level || null;
+  startSection = profile.start_section || null;
+  levelPostponed = false;
+  document.getElementById('levelLink').hidden = !levelsReady;
 
   const lives = loadState().lives; // keep today's lives across reloads
   const completedNodes = profile.normal_progress || [];
@@ -1054,6 +1136,7 @@ async function init() {
     validateCurriculum(base);
     // Without lesson_content (offline, or not set up yet) the file content still works.
     course = Content.mergeCurriculum(base, rows || []);
+    sectionOrder = base.sections.map(s => s.id);
   } catch (e) {
     console.error('course not loaded:', e);
     show(h('div', { class: 'page-message' },

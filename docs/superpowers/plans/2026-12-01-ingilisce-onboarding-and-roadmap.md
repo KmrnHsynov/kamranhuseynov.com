@@ -1,6 +1,6 @@
 # İngiliscə Öyrən: welcome and level placement, then the next improvements
 
-Status: draft, waiting for approval. No code has been changed.
+Status: approved 2026-12-03. Phase 1 is built (needs `2026-12-03-learner-level.sql` run in Supabase), phase 4 is built. Phases 2 and 3 are not started.
 
 ## Goal
 
@@ -15,7 +15,7 @@ A new learner is welcomed, says how much English they know, and starts the cours
 
 The last point limits placement: a learner cannot start at a section that has nothing in it yet.
 
-## Phase 1: welcome and level
+## Phase 1: welcome and level (built 2026-12-03)
 
 ### Screen
 
@@ -46,7 +46,7 @@ Add higher levels (for example, starting at the Verb) once those lessons are wri
 
 ### Data
 
-A new SQL file in `ingilisce/migrations/`:
+SQL file `ingilisce/migrations/2026-12-03-learner-level.sql`:
 
 - `profiles.level` and `profiles.start_section`, both text and empty by default.
 - A function `set_level(level, start_section)` that changes only the signed-in learner's own row, in the same way progress is saved through `append_progress`.
