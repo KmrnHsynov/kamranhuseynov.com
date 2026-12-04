@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-11-27T08:35:31.391Z",
         "reason": "agent decision: match is the sidebar show-menu button beside the editor h2 (flex row, verified in screenshot), not a feature-card icon tile above a heading"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "chess/index.html"
+        ],
+        "createdAt": "2026-12-04T21:18:35.870Z",
+        "reason": "Claude: #F6F1E7 cream is the site-wide page background (style.css --bg); the chess page matches the rest of kamranhuseynov.com, and this session did not change it"
       }
     ]
   }

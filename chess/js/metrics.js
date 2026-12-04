@@ -225,13 +225,16 @@ export function gameSeries(s) {
   };
 }
 
-/** Rolling mean over the last `w` non-null values. */
-export function rolling(values, w = 10) {
+/**
+ * Rolling mean over the last `w` non-null values. Stays null until `minN` values have been seen,
+ * so a line doesn't start from a single noisy game.
+ */
+export function rolling(values, w = 10, minN = 1) {
   const out = [];
   const buf = [];
   for (const v of values) {
     if (v != null) { buf.push(v); if (buf.length > w) buf.shift(); }
-    out.push(buf.length ? buf.reduce((a, b) => a + b, 0) / buf.length : null);
+    out.push(buf.length >= minN ? buf.reduce((a, b) => a + b, 0) / buf.length : null);
   }
   return out;
 }

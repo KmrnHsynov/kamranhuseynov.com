@@ -111,8 +111,11 @@ export class EnginePool {
     }
   }
 
-  /** jobs: array of { positions, ... }; handler(job, evals). Runs until queue drained or cancelled. */
-  async run(jobs, depth, { onJobDone, onProgress } = {}) {
+  /**
+   * jobs: array of { positions } or { load() → positions | null } (parsed lazily, so a long queue doesn't
+   * block the page up front). Runs until the queue is drained or cancelled.
+   */
+  async run(jobs, depth, { onJobDone, onJobSkipped, onProgress } = {}) {
     await this.start();
     this.cancelled = false;
     const queue = [...jobs];
@@ -120,6 +123,8 @@ export class EnginePool {
     const worker = async (engine) => {
       while (queue.length && !this.cancelled) {
         const job = queue.shift();
+        if (!job.positions) job.positions = job.load?.() || null;
+        if (!job.positions) { await onJobSkipped?.(job); continue; }
         const evals = await analyseGame(engine, job.positions, depth, {
           isCancelled: () => this.cancelled,
           onPly: (i, n) => { partial.set(job, i / n); onProgress?.(sumPartial(partial)); },

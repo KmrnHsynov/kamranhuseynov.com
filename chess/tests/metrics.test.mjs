@@ -86,6 +86,10 @@ test('rolling mean skips nulls', () => {
   assert.deepEqual(rolling([10, null, 20, 30], 2), [10, 10, 15, 25]);
 });
 
+test('rolling mean waits for a minimum sample', () => {
+  assert.deepEqual(rolling([10, null, 20, 30, 40], 3, 3), [null, null, null, 20, 30]);
+});
+
 console.log(`${passed} unit tests passed`);
 
 // ---- optional end-to-end run against real games + real engine ----

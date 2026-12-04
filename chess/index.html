@@ -39,6 +39,8 @@
           <option value="50" selected>50 recent</option>
           <option value="100">100 recent</option>
           <option value="200">200 recent</option>
+          <option value="500">500 recent</option>
+          <option value="all">All games</option>
         </select>
       </label>
       <label class="field">
@@ -66,7 +68,7 @@
     <section id="empty" class="empty">
       <h2>How it works</h2>
       <ol>
-        <li><strong>Fetch.</strong> Your games come from the public Chess.com API. Past months are cached, so later syncs only download what's new.</li>
+        <li><strong>Fetch.</strong> Your whole game history comes from the public Chess.com API. Past months are cached, so later syncs only download what's new.</li>
         <li><strong>Analyse.</strong> Stockfish evaluates every position, with several engines running in parallel. At depth 14 that's about 3–5 seconds per game.</li>
         <li><strong>Score.</strong> Each of your moves gets an accuracy from how much winning chance it gave away, and those accuracies are grouped into opening, tactical, quiet-middlegame and endgame play.</li>
       </ol>
@@ -85,6 +87,7 @@
           <button data-v="all" class="on">Both colors</button><button data-v="w">White</button><button data-v="b">Black</button>
         </div>
         <label class="check"><input type="checkbox" id="ratedOnly" checked /> Rated only</label>
+        <span id="openingChip" class="chip" hidden><span id="openingChipText"></span><button type="button" id="openingClear" aria-label="Show all openings">✕</button></span>
         <span id="filterSummary" class="filter-summary"></span>
       </div>
 
@@ -93,36 +96,36 @@
       <section class="grid2">
         <div class="card">
           <h2>Rating</h2>
-          <p class="card-sub">All fetched games, by time control</p>
+          <p class="card-sub">Every game in the filter, by time control</p>
           <div id="ratingChart"></div>
         </div>
         <div class="card">
           <h2>Scores over time</h2>
-          <p class="card-sub">Rolling mean of the last 10 analysed games</p>
+          <p class="card-sub" id="trendSub">Rolling mean of the last 10 analysed games</p>
           <div id="trendChart"></div>
         </div>
       </section>
 
       <section class="grid2">
-        <div class="card">
+        <div class="card" id="sec-errors">
           <h2>Errors per game, by phase</h2>
           <p class="card-sub">Winning chance lost: inaccuracy 5–10%, mistake 10–20%, blunder 20% or more</p>
           <div id="errorsTable"></div>
         </div>
-        <div class="card">
+        <div class="card" id="sec-conversion">
           <h2>Results and conversion</h2>
           <p class="card-sub">Converting winning endgames and saving bad ones</p>
           <div id="conversion"></div>
         </div>
       </section>
 
-      <section class="card">
+      <section class="card" id="sec-openings">
         <h2>Opening repertoire</h2>
-        <p class="card-sub">Grouped by opening family. Click a column header to sort.</p>
+        <p class="card-sub">Grouped by opening family. Click an opening to filter the whole dashboard to it; click a column header to sort.</p>
         <div id="openings" class="table-scroll"></div>
       </section>
 
-      <section class="card">
+      <section class="card" id="sec-moments">
         <div class="card-head">
           <div>
             <h2>Key moments</h2>
@@ -138,7 +141,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card" id="sec-games">
         <h2>Analysed games</h2>
         <p class="card-sub">Most recent first. Chess.com's own accuracy is shown where Chess.com has reviewed the game.</p>
         <div id="games" class="table-scroll"></div>

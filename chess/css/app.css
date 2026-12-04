@@ -118,6 +118,17 @@ main { padding-top: 32px; padding-bottom: 56px; display: flex; flex-direction: c
 .check { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--text-2); cursor: pointer; }
 .check input { min-height: 0; width: 16px; height: 16px; accent-color: var(--accent); }
 .filter-summary { margin-left: auto; font-size: 15px; color: var(--text-3); }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; min-height: 36px; font-size: 15px;
+  color: var(--text); background: var(--bg); border: 1px solid var(--accent); border-radius: 3px;
+}
+.chip button { background: none; border: 0; padding: 2px 6px; cursor: pointer; color: var(--text-3); font-size: 16px; line-height: 1; }
+.chip button:hover { color: var(--critical); }
+main section[id], main .card[id] { scroll-margin-top: 16px; }
+.opening-link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.opening-link:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
+table.data tr.selected td { background: var(--bg); }
+table.data tr.selected td:first-child { font-weight: 700; }
 
 /* ---------- Cards ---------- */
 .card, .tile { background: var(--card); border: 1px solid var(--line-2); border-radius: var(--radius); }
@@ -131,6 +142,10 @@ main { padding-top: 32px; padding-bottom: 56px; display: flex; flex-direction: c
 .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
 .tile { padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; }
 .tile-accent { border-color: var(--line); }
+a.tile { color: inherit; text-decoration: none; }
+a.tile:hover { border-color: var(--accent); }
+a.tile:hover .tile-go { color: var(--accent); }
+.tile-go { margin-top: 6px; font-size: 14px; color: var(--text-3); }
 .tile-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
 .tile-value { font-size: 34px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .tile-value small { font-size: 18px; color: var(--text-3); margin-left: 2px; }
@@ -150,6 +165,7 @@ main { padding-top: 32px; padding-bottom: 56px; display: flex; flex-direction: c
 .chart-svg .end-dot, .chart-svg .hover-dot { stroke: var(--card); stroke-width: 2; }
 .chart-svg .end-label { fill: var(--text); font-size: 12px; font-family: var(--font); }
 .chart-svg .crosshair { stroke: var(--line); stroke-width: 1; }
+.chart-svg .leader { stroke: var(--line); stroke-width: 1; }
 .chart-svg rect:focus { outline: none; }
 .chart-svg rect:focus-visible { outline: 1px solid var(--accent); }
 .chart-empty { color: var(--text-3); font-size: 15px; padding: 32px 0; text-align: center; }

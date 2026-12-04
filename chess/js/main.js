@@ -26,12 +26,14 @@ const state = {
   username: null,
   games: [],
   analyses: new Map(),
-  filters: { timeClass: 'all', period: 'all', color: 'all', rated: true },
+  filters: { timeClass: 'all', period: 'all', color: 'all', rated: true, opening: null },
   momentType: 'all',
   selectedMoment: null,
   openingSort: { key: 'games', dir: -1 },
+  gamesShown: 100,
   pool: null,
   busy: false,
+  stop: false,
 };
 let eco = null;
 
@@ -70,66 +72,100 @@ function poolSize() {
 async function sync(username, count, depth) {
   setError(null);
   setBusy(true);
+  state.stop = false;
   try {
     if (location.protocol === 'file:') throw new Error('Open this page through a web server (e.g. "python3 -m http.server"); browsers block the engine on file:// URLs.');
     await loadEco();
+    // Show what's already cached right away; the download below only adds to it.
+    await loadUser(username);
+    if (state.games.length) { showDashboard(); render(); }
+
     setProgress('Fetching game archive list…', 0);
-    const archives = await fetchArchives(username);
+    const archives = [...(await fetchArchives(username))].reverse(); // newest month first
     if (!archives.length) throw new ApiError('This player has no games on Chess.com yet.');
 
-    let collected = 0;
-    for (const url of [...archives].reverse()) {
-      if (collected >= count) break;
-      const key = monthKey(url);
+    // Pull the whole history. Past months never change, so only uncached months and the current month are downloaded.
+    const known = new Set(state.games.map((g) => g.url));
+    let lastRender = Date.now();
+    for (let i = 0; i < archives.length && !state.stop; i++) {
+      const key = monthKey(archives[i]);
       const cacheKey = `${username}/${key}`;
       const cached = await db.get('archives', cacheKey);
-      if (cached?.complete) { collected += cached.count; continue; }
-      setProgress(`Downloading games from ${key}…`, 0);
-      const games = (await fetchMonth(url)).map((g) => normalizeGame(g, username)).filter(Boolean);
+      if (cached?.complete) continue;
+      setProgress(`Downloading ${key} · month ${i + 1} of ${archives.length} · ${fmt.int(state.games.length)} games so far`, i / archives.length);
+      const games = (await fetchMonth(archives[i])).map((g) => normalizeGame(g, username)).filter(Boolean);
       await db.putMany('games', games);
       await db.put('archives', { key: cacheKey, count: games.length, complete: isPastMonth(key), fetchedAt: Date.now() });
-      collected += games.length;
+      for (const g of games) if (!known.has(g.url)) { known.add(g.url); state.games.push(g); }
+      if (state.games.length && Date.now() - lastRender > 3000) { lastRender = Date.now(); showDashboard(); render(); }
     }
-    await loadUser(username);
     localStorage.setItem(LS_USER, username);
+    if (!state.games.length) throw new ApiError('No standard chess games found for this player.');
     showDashboard();
+    render();
+    if (state.stop) { setProgress(`Stopped downloading. ${fmt.int(state.games.length)} games stored.`, 1); return; }
 
     const recent = [...state.games].sort((a, b) => b.endTime - a.endTime).slice(0, count);
-    const jobs = [];
-    for (const game of recent) {
-      if (state.analyses.has(game.url)) continue;
-      try {
-        const parsed = parsePgn(game.pgn);
-        if (parsed) jobs.push({ game, parsed, positions: parsed.positions });
-      } catch { /* unparsable PGN: skip */ }
-    }
-    if (!jobs.length) { setProgress('Everything is already analysed.', 1); return; }
+    // PGNs are parsed when an engine picks the game up, so queueing thousands of games doesn't freeze the page.
+    const jobs = recent.filter((game) => !state.analyses.has(game.url)).map((game) => ({
+      game,
+      load() {
+        try { this.parsed = parsePgn(game.pgn); } catch { this.parsed = null; }
+        return this.parsed?.positions || null;
+      },
+    }));
+    const stored = `${fmt.int(state.games.length)} games stored`;
+    if (!jobs.length) { setProgress(`${stored}. Everything selected is already analysed.`, 1); return; }
 
     state.pool ??= new EnginePool(poolSize());
     setProgress(`Starting ${state.pool.size} Stockfish engine${state.pool.size > 1 ? 's' : ''}…`, 0);
     await withTimeout(state.pool.start(), 30000, 'The chess engine failed to start in this browser.');
+    if (state.stop) { setProgress(`Stopped. ${stored}.`, 1); return; }
 
-    let done = 0, lastRender = 0;
-    const total = jobs.length;
+    let done = 0, skipped = 0, lastPaint = 0, renderCost = 0;
+    const total = jobs.length, t0 = Date.now();
+    const status = (partial = 0) => {
+      const finished = done + skipped;
+      const eta = done >= 2 ? ((Date.now() - t0) / (finished + partial)) * (total - finished - partial) : null;
+      setProgress(`Analysed ${fmt.int(done)} / ${fmt.int(total)} games${eta != null ? ` · ${fmtDuration(eta)} left` : ''}`, (finished + partial) / total);
+    };
+    const maybeRender = () => {
+      // Re-render less often as the dataset (and so the cost of a render) grows.
+      if (Date.now() - lastPaint < Math.max(1500, renderCost * 20)) return;
+      const t = performance.now();
+      render();
+      renderCost = performance.now() - t;
+      lastPaint = Date.now();
+    };
     await state.pool.run(jobs, depth, {
-      onProgress: (partial) => setProgress(`Analysed ${done} / ${total} games`, (done + partial) / total),
+      onProgress: (partial) => status(partial),
+      onJobSkipped: () => { skipped++; status(); },
       onJobDone: async (job, evals) => {
         const summary = summarizeGame(job.game, job.parsed, evals, eco);
         const rec = { url: job.game.url, username, depth, evals, summary, analysedAt: Date.now() };
         await db.put('analyses', rec);
         state.analyses.set(rec.url, rec);
+        job.parsed = null; job.positions = null;
         done++;
-        setProgress(`Analysed ${done} / ${total} games`, done / total);
-        if (Date.now() - lastRender > 1500) { lastRender = Date.now(); render(); }
+        status();
+        maybeRender();
       },
     });
-    setProgress(state.pool.cancelled ? `Stopped after ${done} / ${total} games.` : `Done: analysed ${done} new game${done === 1 ? '' : 's'}.`, 1);
+    setProgress(state.pool.cancelled ? `Stopped after ${fmt.int(done)} / ${fmt.int(total)} games.` : `Done: analysed ${fmt.int(done)} new game${done === 1 ? '' : 's'} · ${stored}.`, 1);
   } catch (err) {
     setError(err instanceof ApiError || err instanceof Error ? err.message : String(err));
   } finally {
     setBusy(false);
     if (state.username) render();
   }
+}
+
+function fmtDuration(ms) {
+  const m = Math.round(ms / 60000);
+  if (m < 1) return 'less than a minute';
+  if (m < 60) return `about ${m} min`;
+  const h = Math.floor(m / 60);
+  return `about ${h} h ${m % 60} min`;
 }
 
 function withTimeout(p, ms, msg) {
@@ -163,6 +199,7 @@ function showDashboard() {
 
 // ---------- filtering ----------
 
+/** Games matching the filter bar (time control, period, color, rated), oldest first. */
 function filteredGames() {
   const f = state.filters;
   const since = f.period === 'all' ? 0 : Date.now() - +f.period * 864e5;
@@ -174,20 +211,38 @@ function filteredGames() {
     .sort((a, b) => a.endTime - b.endTime);
 }
 
+const familyOf = (g) => state.analyses.get(g.url)?.summary?.opening?.family;
+
+/** Filter the whole dashboard to one opening family (click again to clear). */
+function setOpening(family, scrollTo) {
+  state.filters.opening = family && family !== state.filters.opening ? family : null;
+  state.selectedMoment = null;
+  state.gamesShown = 100;
+  render();
+  if (scrollTo) $(scrollTo).scrollIntoView({ block: 'start' });
+}
+
 // ---------- render ----------
 
 function render() {
   if (!state.username) return;
-  const games = filteredGames();
-  const items = games.filter((g) => state.analyses.has(g.url)).map((g) => ({ game: g, summary: state.analyses.get(g.url).summary }));
+  const base = filteredGames();
+  const opening = state.filters.opening;
+  // Opening filter: only analysed games have a (book-derived) opening family.
+  const games = opening ? base.filter((g) => familyOf(g) === opening) : base;
+  const toItems = (list) => list.filter((g) => state.analyses.has(g.url)).map((g) => ({ game: g, summary: state.analyses.get(g.url).summary }));
+  const items = toItems(games);
   const agg = aggregate(items);
-  $('filterSummary').textContent = `${state.username} · ${items.length} analysed of ${games.length} games`;
+  $('openingChip').hidden = !opening;
+  $('openingChipText').textContent = opening ? `Opening: ${opening}` : '';
+  $('filterSummary').textContent = `${state.username} · ${fmt.int(items.length)} analysed of ${fmt.int(games.length)} games`;
   renderTiles(agg, items);
   renderRating(games);
   renderTrend(items);
   renderErrors(agg);
   renderConversion(agg);
-  renderOpenings(agg);
+  // The repertoire always lists every opening, so you can switch between them.
+  renderOpenings(opening ? aggregate(toItems(base)).openings : agg.openings);
   renderMoments(items);
   renderGames(items);
 }
@@ -197,23 +252,26 @@ function renderTiles(agg, items) {
   const earlier = items.length >= 10 ? aggregate(items.slice(0, half)).scores : null;
   const later = items.length >= 10 ? aggregate(items.slice(half)).scores : null;
   const t = agg.tactics, c = agg.convert;
+  // Each tile links to the section that explains its number.
   const tiles = [
-    ['Openings', 'openings', agg.exitRate != null ? `Left the book at ≥ −0.5 in ${fmt.pct(agg.exitRate)} of games` : 'Opening-phase accuracy'],
-    ['Tactics', 'tactics', t.total ? `${t.found} of ${t.total} tactical shots found` : 'No tactical positions yet'],
-    ['Strategy', 'strategy', 'Accuracy in quiet middlegame positions'],
-    ['Endgames', 'endgames', c.total ? `Converted ${c.won} of ${c.total} winning endgames` : 'Endgame-phase accuracy'],
-    ['Accuracy', 'accuracy', agg.acpl != null ? `Average centipawn loss ${fmt.num(agg.acpl, 0)}` : 'All your moves'],
+    ['Openings', 'openings', agg.exitRate != null ? `Left the book at ≥ −0.5 in ${fmt.pct(agg.exitRate)} of games` : 'Opening-phase accuracy', 'sec-openings', 'Repertoire'],
+    ['Tactics', 'tactics', t.total ? `${t.found} of ${t.total} tactical shots found` : 'No tactical positions yet', 'sec-moments', 'Missed tactics', 'missed'],
+    ['Strategy', 'strategy', 'Accuracy in quiet middlegame positions', 'sec-errors', 'Errors'],
+    ['Endgames', 'endgames', c.total ? `Converted ${c.won} of ${c.total} winning endgames` : 'Endgame-phase accuracy', 'sec-conversion', 'Conversion'],
+    ['Accuracy', 'accuracy', agg.acpl != null ? `Average centipawn loss ${fmt.num(agg.acpl, 0)}` : 'All your moves', 'sec-games', 'All games'],
   ];
-  $('tiles').replaceChildren(...tiles.map(([label, key, sub]) => {
+  $('tiles').replaceChildren(...tiles.map(([label, key, sub, target, goLabel, momentType]) => {
     const v = agg.scores[key];
     const delta = earlier && later && earlier[key] != null && later[key] != null ? later[key] - earlier[key] : null;
-    return h('div', { class: `tile${key === 'accuracy' ? ' tile-accent' : ''}` },
+    return h('a', { class: `tile${key === 'accuracy' ? ' tile-accent' : ''}`, href: `#${target}`,
+      onclick: momentType ? () => setMomentType(momentType) : null },
       h('div', { class: 'tile-label', text: label }),
       h('div', { class: 'tile-value' }, v == null ? '—' : v.toFixed(key === 'tactics' ? 0 : 1), v != null && key === 'tactics' ? h('small', { text: '%' }) : null),
       delta != null ? h('div', { class: `tile-delta ${delta >= 0.05 ? 'up' : delta <= -0.05 ? 'down' : 'flat'}`, title: 'Later half vs earlier half of the analysed games in this period' },
         h('span', { 'aria-hidden': 'true', text: delta >= 0.05 ? '▲' : delta <= -0.05 ? '▼' : '■' }),
         ` ${delta >= 0 ? '+' : '−'}${Math.abs(delta).toFixed(1)} vs earlier games`) : null,
-      h('div', { class: 'tile-sub', text: sub }));
+      h('div', { class: 'tile-sub', text: sub }),
+      h('div', { class: 'tile-go', text: `${goLabel} →` }));
   }));
 }
 
@@ -222,18 +280,52 @@ function renderRating(games) {
   const series = classes.map((tc) => ({
     label: tc[0].toUpperCase() + tc.slice(1),
     color: TIME_CLASS_COLOR[tc],
-    points: games.filter((g) => g.timeClass === tc && g.rating).map((g) => ({ x: g.endTime, y: g.rating })),
+    points: thin(games.filter((g) => g.timeClass === tc && g.rating).map((g) => ({ x: g.endTime, y: g.rating }))),
   }));
-  $('ratingChart').replaceChildren(lineChart(series, { width: $('ratingChart').clientWidth, title: 'Rating over time by time control', emptyText: 'Need at least two games in this filter.' }));
+  // Gaps of more than ~2 months (or 1/12 of a long range) are shown as breaks, not straight lines.
+  const span = games.length ? games[games.length - 1].endTime - games[0].endTime : 0;
+  $('ratingChart').replaceChildren(lineChart(series, { width: $('ratingChart').clientWidth, breakGap: Math.max(60 * 864e5, span / 12), title: 'Rating over time by time control', emptyText: 'Need at least two games in this filter.' }));
+}
+
+/** Long histories: keep the last rating in each of ~`max` equal time buckets, so the line stays readable (and light). */
+function thin(points, max = 300) {
+  if (points.length <= max) return points;
+  const x0 = points[0].x, size = (points[points.length - 1].x - x0) / max || 1;
+  const out = [];
+  let bucket = -1;
+  for (const p of points) {
+    const b = Math.floor((p.x - x0) / size);
+    if (b === bucket) out[out.length - 1] = p;
+    else { out.push(p); bucket = b; }
+  }
+  return out;
 }
 
 function renderTrend(items) {
+  // Window grows with the history so years of games don't turn into noise.
+  const w = Math.max(10, Math.min(50, Math.round(items.length / 15)));
+  $('trendSub').textContent = `Rolling mean of the last ${w} analysed games`;
   const per = items.map((it) => gameSeries(it.summary));
+  // Tactics: pooled (found ÷ total) over the window. Most games have only 1–2 tactical positions,
+  // so averaging per-game percentages (0% or 100%) would swing wildly.
+  const tacticsVals = rollingRatio(items.map((it) => it.summary.tactics), w, 3);
   const series = SCORE_SERIES.map((sr) => {
-    const vals = rolling(per.map((p) => p[sr.key]), 10);
+    const vals = sr.key === 'tactics' ? tacticsVals : rolling(per.map((p) => p[sr.key]), w, 3);
     return { label: sr.label, color: sr.color, points: items.map((it, i) => ({ x: it.game.endTime, y: vals[i] })) };
   });
-  $('trendChart').replaceChildren(lineChart(series, { width: $('trendChart').clientWidth, yFormat: (v) => v.toFixed(0), title: 'Scores over time', emptyText: 'Analyse at least two games to see trends.' }));
+  $('trendChart').replaceChildren(lineChart(series, { width: $('trendChart').clientWidth, yFormat: (v) => v.toFixed(0), title: 'Scores over time', emptyText: 'Analyse a few more games to see trends.' }));
+}
+
+/** found ÷ total over the last `w` games that had any tactical position; null until `minN` such games. */
+function rollingRatio(tactics, w, minN) {
+  const buf = [];
+  return tactics.map((t) => {
+    if (t.total) { buf.push(t); if (buf.length > w) buf.shift(); }
+    if (buf.length < minN) return null;
+    let f = 0, n = 0;
+    for (const b of buf) { f += b.found; n += b.total; }
+    return (100 * f) / n;
+  });
 }
 
 function renderErrors(agg) {
@@ -262,7 +354,7 @@ function renderConversion(agg) {
   );
 }
 
-function renderOpenings(agg) {
+function renderOpenings(openings) {
   const cols = [
     ['family', 'Opening', (o) => o.family],
     ['games', 'Games', (o) => String(o.games)],
@@ -272,7 +364,7 @@ function renderOpenings(agg) {
     ['exitCp', 'Eval leaving book', (o) => fmt.pawns(o.exitCp)],
   ];
   const { key, dir } = state.openingSort;
-  const rows = [...agg.openings].sort((a, b) => {
+  const rows = [...openings].sort((a, b) => {
     const av = key === 'wdl' ? a.win : a[key], bv = key === 'wdl' ? b.win : b[key];
     if (typeof av === 'string') return dir * av.localeCompare(bv);
     return dir * ((av ?? -Infinity) - (bv ?? -Infinity));
@@ -282,10 +374,25 @@ function renderOpenings(agg) {
   $('openings').replaceChildren(h('table', { class: 'data' },
     h('thead', {}, h('tr', {}, cols.map(([k, label]) => h('th', { 'aria-sort': k === key ? (dir > 0 ? 'ascending' : 'descending') : 'none' },
       h('button', { class: 'sort', text: label + (k === key ? (dir > 0 ? ' ↑' : ' ↓') : ''), onclick: () => {
-        state.openingSort = { key: k, dir: k === key ? -dir : k === 'family' ? 1 : -1 }; renderOpenings(agg);
+        state.openingSort = { key: k, dir: k === key ? -dir : k === 'family' ? 1 : -1 }; renderOpenings(openings);
       } }))))),
-    h('tbody', {}, rows.map((o) => h('tr', {}, cols.map(([k, , f]) => h('td', { class: k === 'family' ? 'name' : 'num' },
-      k === 'games' ? inlineBar(o.games, maxGames, String(o.games)) : f(o))))))));
+    h('tbody', {}, rows.map((o) => h('tr', { class: o.family === state.filters.opening ? 'selected' : null }, cols.map(([k, , f]) => h('td', { class: k === 'family' ? 'name' : 'num' },
+      k === 'games' ? inlineBar(o.games, maxGames, String(o.games))
+        : k === 'family' ? openingButton(o.family, 'dashboard')
+          : f(o))))))));
+}
+
+function openingButton(family, scrollTo) {
+  const on = family === state.filters.opening;
+  return h('button', { type: 'button', class: 'opening-link', 'aria-pressed': on ? 'true' : 'false',
+    title: on ? 'Show all openings' : `Show only ${family} games`, text: family, onclick: () => setOpening(family, scrollTo) });
+}
+
+function setMomentType(v) {
+  state.momentType = v;
+  state.selectedMoment = null;
+  for (const b of $('momentFilter').querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === v);
+  render();
 }
 
 function sanOf(fen, uci) {
@@ -342,8 +449,9 @@ function lineSan(fen, pv) {
 }
 
 function renderGames(items) {
-  const rows = [...items].reverse().slice(0, 100);
+  const rows = [...items].reverse().slice(0, state.gamesShown);
   if (!rows.length) { $('games').replaceChildren(h('p', { class: 'muted', text: 'No analysed games in this filter.' })); return; }
+  const more = items.length - rows.length;
   $('games').replaceChildren(h('table', { class: 'data' },
     h('thead', {}, h('tr', {}, ['Date', 'Type', 'Color', 'Opponent', 'Result', 'Accuracy', 'Chess.com', 'Opening', ''].map((t) => h('th', { text: t })))),
     h('tbody', {}, rows.map(({ game: g, summary: s }) => {
@@ -356,9 +464,12 @@ function renderGames(items) {
         h('td', {}, h('span', { class: `result ${g.result}`, text: g.result })),
         h('td', { class: 'num', text: fmt.num(s.accuracy) }),
         h('td', { class: 'num muted', text: g.chesscomAccuracy != null ? fmt.num(g.chesscomAccuracy) : '—' }),
-        h('td', { class: 'name', text: s.opening.name }),
+        h('td', { class: 'name', title: s.opening.name }, openingButton(s.opening.family, 'sec-openings'),
+          s.opening.name !== s.opening.family ? h('span', { class: 'muted', text: s.opening.name.slice(s.opening.family.length) }) : null),
         h('td', {}, link ? h('a', { href: link, target: '_blank', rel: 'noopener', 'aria-label': `Open game vs ${g.opponent} on Chess.com`, text: '↗' }) : null));
-    }))));
+    }))),
+  more > 0 ? h('div', { class: 'data-actions' }, h('button', { type: 'button', class: 'btn-plain',
+    text: `Show ${fmt.int(Math.min(100, more))} more (${fmt.int(more)} hidden)`, onclick: () => { state.gamesShown += 100; renderGames(items); } })) : null);
 }
 
 // ---------- events ----------
@@ -373,18 +484,21 @@ function wireSeg(container, onPick) {
 }
 
 for (const seg of document.querySelectorAll('.filters .seg')) {
-  wireSeg(seg, (v) => { state.filters[seg.dataset.filter] = v; render(); });
+  wireSeg(seg, (v) => { state.filters[seg.dataset.filter] = v; state.gamesShown = 100; render(); });
 }
-wireSeg($('momentFilter'), (v) => { state.momentType = v; state.selectedMoment = null; render(); });
+wireSeg($('momentFilter'), (v) => setMomentType(v));
 $('ratedOnly').addEventListener('change', (e) => { state.filters.rated = e.target.checked; render(); });
+$('openingClear').addEventListener('click', () => setOpening(null));
 
 $('syncForm').addEventListener('submit', (e) => {
   e.preventDefault();
   if (state.busy) return;
   const username = $('username').value.trim().toLowerCase();
-  sync(username, +$('gameCount').value, +$('depth').value);
+  const n = $('gameCount').value;
+  if (username !== state.username) state.filters.opening = null;
+  sync(username, n === 'all' ? Infinity : +n, +$('depth').value);
 });
-$('cancelBtn').addEventListener('click', () => state.pool?.cancel());
+$('cancelBtn').addEventListener('click', () => { state.stop = true; state.pool?.cancel(); });
 
 $('exportBtn').addEventListener('click', () => {
   const data = state.games.map((g) => ({ ...g, analysis: state.analyses.get(g.url)?.summary || null }));
@@ -399,7 +513,7 @@ $('clearBtn').addEventListener('click', async () => {
   if (!confirm(`Delete all cached games and analyses for "${state.username}" from this browser?`)) return;
   await db.clearUser(state.username);
   localStorage.removeItem(LS_USER);
-  state.username = null; state.games = []; state.analyses = new Map();
+  state.username = null; state.games = []; state.analyses = new Map(); state.filters.opening = null;
   $('dashboard').hidden = true; $('empty').hidden = false; $('progress').hidden = true;
 });
 

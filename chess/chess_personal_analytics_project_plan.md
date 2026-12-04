@@ -74,7 +74,7 @@ chess analytics/
 2. For each month not cached (plus the current month): `GET …/games/{YYYY}/{MM}`.
 3. Keep games where `rules === "chess"` (drop variants) and `time_class ∈ {bullet, blitz, rapid, daily}`. Rated and unrated are both stored, with an "Rated only" filter.
 4. Store per game: `url` (primary key), `pgn`, `end_time`, `time_class`, `rated`, `color`, `result` (win/draw/loss derived from `white.result`/`black.result`), `player_rating`, `opponent`, `opponent_rating`, `eco_url`, and `accuracies` (Chess.com's own numbers, when present, shown next to ours).
-5. **Sync scope:** the user picks how many recent games to analyse (default 50). Engine time, not fetching, is the bottleneck.
+5. **Sync scope:** every sync pulls the player's **whole archive** (newest month first; cached past months are skipped), so the rating chart and filters cover the full history. The user picks how many recent games to analyse (25 to 500, or all; default 50). Engine time, not fetching, is the bottleneck.
 
 ---
 
