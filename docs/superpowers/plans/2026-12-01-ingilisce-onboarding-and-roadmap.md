@@ -1,6 +1,6 @@
 # İngiliscə Öyrən: welcome and level placement, then the next improvements
 
-Status: approved 2026-12-03. Phase 1 is built (needs `2026-12-03-learner-level.sql` run in Supabase), phase 4 is built. Phases 2 and 3 are not started.
+Status: approved 2026-12-03. Phase 1 is built and its SQL has been run. Phase 4 and the daily backup are built. Phases 2 and 3 are not started.
 
 ## Goal
 
@@ -80,7 +80,17 @@ Accounts have no real email address, so a reset link cannot be sent.
 
 Proposal: the administrator sets a temporary password from the admin page, and the learner changes it with the existing "Şifrəni dəyiş" screen. This needs a Supabase Edge Function, because the key that can change another person's password must never be in the website's code. The function must check that the caller is the administrator.
 
-To decide first: how a learner contacts you, and how you confirm the account is theirs.
+Decided 2026-12-04: a learner who forgot the password writes by email. Open: which address to show on the sign-in screen.
+
+Real email sign-up is not chosen for now. Supabase's built-in sender only reaches the project's own team, so it would need an outside mail service, and sign-in and existing accounts would have to change.
+
+Until there is an admin button, set a temporary password in the SQL Editor (it should report 1 row), after checking the account is theirs, for example by asking which topic they reached:
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('TEMPORARY-PASSWORD', extensions.gen_salt('bf'))
+where id = (select id from public.profiles where display_name = 'LEARNER NAME');
+```
 
 ## Phase 3: streak saved to the account
 
@@ -96,8 +106,13 @@ Today the streak is stored only in the browser.
 - On reopening, the editor offers to restore or discard it. It is removed after a successful save.
 - Chosen audio and pictures not yet uploaded are not kept, and the restore message says so.
 
+## Daily backup (built 2026-12-04)
+
+A GitHub Actions job saves lessons, review questions, words and lesson files to the `backups` branch each night. Accounts and progress are left out. How to restore: `scripts/README.md`.
+
 ## Later
 
+- Keep deleted and overwritten rows in the database, to undo mistakes made since the last backup.
 - Bring back questions the learner answered wrong.
 - Pronunciation button using the browser's built-in speech.
 - Admin view of how many learners finished each topic.

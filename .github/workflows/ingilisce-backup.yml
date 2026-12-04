@@ -1,0 +1,50 @@
+name: İngiliscə backup
+
+on:
+  schedule:
+    - cron: '0 22 * * *' # 02:00 in Baku
+  workflow_dispatch: # "Run workflow" button on the Actions page
+
+permissions:
+  contents: write
+
+concurrency: ingilisce-backup
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Backups live on their own branch, away from the website.
+      - name: Open the backups branch
+        run: |
+          if git ls-remote --exit-code --heads origin backups >/dev/null; then
+            git fetch --depth=1 origin backups
+            git worktree add -B backups ../backups FETCH_HEAD
+          else
+            git worktree add --detach ../backups
+            cd ../backups
+            git checkout --orphan backups
+            git rm -rfq .
+          fi
+
+      - name: Save the lessons, questions and words
+        run: node scripts/ingilisce-backup.js ../backups
+
+      - name: Commit if something changed
+        working-directory: ../backups
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed since the last backup."
+          else
+            git commit -qm "Backup $(date -u +%Y-%m-%d)"
+            git push origin backups
+          fi
