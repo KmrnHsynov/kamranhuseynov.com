@@ -1,13 +1,13 @@
 // UI controller: sync, filters, rendering.
-import { Chess } from '../vendor/chess.js?v=20261205';
-import * as db from './db.js?v=20261205';
-import { fetchArchives, fetchMonth, monthKey, isPastMonth, normalizeGame, ApiError } from './api.js?v=20261205';
-import { parsePgn } from './pgn.js?v=20261205';
-import { summarizeGame, aggregate, gameSeries, rolling, METRICS_VERSION } from './metrics.js?v=20261205';
-import { EnginePool } from './engine.js?v=20261205';
-import { lineChart, inlineBar } from './charts.js?v=20261205';
-import { renderBoard } from './board.js?v=20261205';
-import { h, fmt, safeGameUrl } from './dom.js?v=20261205';
+import { Chess } from '../vendor/chess.js?v=20261205b';
+import * as db from './db.js?v=20261205b';
+import { fetchArchives, fetchMonth, monthKey, isPastMonth, normalizeGame, ApiError } from './api.js?v=20261205b';
+import { parsePgn } from './pgn.js?v=20261205b';
+import { summarizeGame, aggregate, gameSeries, rolling, METRICS_VERSION } from './metrics.js?v=20261205b';
+import { EnginePool } from './engine.js?v=20261205b';
+import { lineChart, inlineBar } from './charts.js?v=20261205b';
+import { renderBoard } from './board.js?v=20261205b';
+import { h, fmt, safeGameUrl } from './dom.js?v=20261205b';
 
 // Categorical slots, validated for CVD separation on the white card surface (legend + table view give contrast relief).
 const C = ['#257de0', '#f47230', '#00b894', '#f2a600'];

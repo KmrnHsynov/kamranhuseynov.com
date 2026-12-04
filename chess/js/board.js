@@ -1,5 +1,5 @@
 // Read-only board with move arrows. Unicode pieces, site colors (no third-party piece art).
-import { h, s } from './dom.js?v=20261205';
+import { h, s } from './dom.js?v=20261205b';
 
 const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const FILES = 'abcdefgh';

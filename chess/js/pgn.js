@@ -1,6 +1,6 @@
 // PGN → positions with material counts and phase boundaries.
 // Pure module: runs in the browser and in node (tests).
-import { Chess } from '../vendor/chess.js?v=20261205';
+import { Chess } from '../vendor/chess.js?v=20261205b';
 
 const VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 export const OPENING_PLY_CAP = 30;

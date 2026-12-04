@@ -1,6 +1,6 @@
 // Win%, accuracy, move classification, per-game summaries and aggregation.
 // Pure module: runs in the browser and in node (tests).
-import { phasesOf, phaseOfPly, balanceFor, playUci, openingFromEcoUrl } from './pgn.js?v=20261205';
+import { phasesOf, phaseOfPly, balanceFor, playUci, openingFromEcoUrl } from './pgn.js?v=20261205b';
 
 export const METRICS_VERSION = 4;
 export const MATE = 10000;

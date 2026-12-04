@@ -1,6 +1,6 @@
 // UCI wrapper around a Stockfish transport, plus a pool that analyses whole games.
 // Transport: { send(cmd), onLine(cb), terminate() }. Browser: Web Worker. Node tests: stockfish npm build.
-import { MATE } from './metrics.js?v=20261205';
+import { MATE } from './metrics.js?v=20261205b';
 
 export const ENGINE_PATH = 'engine/stockfish-18-lite-single.js';
 
