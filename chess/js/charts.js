@@ -1,5 +1,5 @@
 // Hand-rolled SVG charts: a multi-series time line chart with crosshair tooltip + table fallback.
-import { h, s, fmt } from './dom.js';
+import { h, s, fmt } from './dom.js?v=20261205';
 
 const H = 260;
 
