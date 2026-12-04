@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chess Analytics — Kamran Huseynov</title>
+  <meta name="description" content="Openings, tactics, strategy and endgame scores for any Chess.com player, computed in your browser with Stockfish." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%237A4A22%22/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <header class="wrap site-head">
+    <div class="site-name"><a href="../index.html">Kamran Huseynov</a></div>
+    <nav class="menu" aria-label="Əsas menyu">
+      <ul>
+        <li><a href="../index.html#home">Haqqımda</a></li>
+        <li><a href="../dərslər.html">Dərslər</a></li>
+        <li><a href="../slaydlar.html">Slaydlar</a></li>
+        <li><a href="../məqalələr.html">Məqalələr</a></li>
+        <li><a href="../proyektlər.html" aria-current="page">Proyektlər</a></li>
+        <li><a href="../index.html#contact">Əlaqə</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="wrap intro">
+    <h1>Chess Analytics</h1>
+    <p class="lead">Openings, tactics, strategy and endgame scores for any Chess.com player. Stockfish analyses the games on this device, and nothing is uploaded.</p>
+
+    <form id="syncForm" class="sync-form" autocomplete="off">
+      <label class="field grow">
+        <span>Chess.com username</span>
+        <input id="username" name="username" required pattern="[A-Za-z0-9_\-]{2,40}" placeholder="e.g. hikaru" spellcheck="false" />
+      </label>
+      <label class="field">
+        <span>Games to analyse</span>
+        <select id="gameCount">
+          <option value="25">25 recent</option>
+          <option value="50" selected>50 recent</option>
+          <option value="100">100 recent</option>
+          <option value="200">200 recent</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Engine depth</span>
+        <select id="depth">
+          <option value="12">12 · fast</option>
+          <option value="14" selected>14 · standard</option>
+          <option value="16">16 · deep</option>
+        </select>
+      </label>
+      <button type="submit" id="syncBtn" class="btn">Sync &amp; analyse</button>
+    </form>
+
+    <div id="progress" class="progress" hidden>
+      <div class="progress-top">
+        <span id="progressText" role="status" aria-live="polite"></span>
+        <button type="button" id="cancelBtn" class="btn-link">Stop</button>
+      </div>
+      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+  </section>
+
+  <main id="app" class="wrap">
+    <section id="empty" class="empty">
+      <h2>How it works</h2>
+      <ol>
+        <li><strong>Fetch.</strong> Your games come from the public Chess.com API. Past months are cached, so later syncs only download what's new.</li>
+        <li><strong>Analyse.</strong> Stockfish evaluates every position, with several engines running in parallel. At depth 14 that's about 3–5 seconds per game.</li>
+        <li><strong>Score.</strong> Each of your moves gets an accuracy from how much winning chance it gave away, and those accuracies are grouped into opening, tactical, quiet-middlegame and endgame play.</li>
+      </ol>
+      <p class="muted">Results are stored in this browser (IndexedDB), so you can come back without re-analysing.</p>
+    </section>
+
+    <div id="dashboard" hidden>
+      <div class="filters" role="toolbar" aria-label="Filters">
+        <div class="seg" data-filter="timeClass" role="group" aria-label="Time control">
+          <button data-v="all" class="on">All</button><button data-v="bullet">Bullet</button><button data-v="blitz">Blitz</button><button data-v="rapid">Rapid</button><button data-v="daily">Daily</button>
+        </div>
+        <div class="seg" data-filter="period" role="group" aria-label="Period">
+          <button data-v="30">30 days</button><button data-v="90">90 days</button><button data-v="365">1 year</button><button data-v="all" class="on">All time</button>
+        </div>
+        <div class="seg" data-filter="color" role="group" aria-label="Color">
+          <button data-v="all" class="on">Both colors</button><button data-v="w">White</button><button data-v="b">Black</button>
+        </div>
+        <label class="check"><input type="checkbox" id="ratedOnly" checked /> Rated only</label>
+        <span id="filterSummary" class="filter-summary"></span>
+      </div>
+
+      <section class="tiles" id="tiles" aria-label="Scores"></section>
+
+      <section class="grid2">
+        <div class="card">
+          <h2>Rating</h2>
+          <p class="card-sub">All fetched games, by time control</p>
+          <div id="ratingChart"></div>
+        </div>
+        <div class="card">
+          <h2>Scores over time</h2>
+          <p class="card-sub">Rolling mean of the last 10 analysed games</p>
+          <div id="trendChart"></div>
+        </div>
+      </section>
+
+      <section class="grid2">
+        <div class="card">
+          <h2>Errors per game, by phase</h2>
+          <p class="card-sub">Winning chance lost: inaccuracy 5–10%, mistake 10–20%, blunder 20% or more</p>
+          <div id="errorsTable"></div>
+        </div>
+        <div class="card">
+          <h2>Results and conversion</h2>
+          <p class="card-sub">Converting winning endgames and saving bad ones</p>
+          <div id="conversion"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Opening repertoire</h2>
+        <p class="card-sub">Grouped by opening family. Click a column header to sort.</p>
+        <div id="openings" class="table-scroll"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Key moments</h2>
+            <p class="card-sub"><span class="key played"></span>your move <span class="key best"></span>engine's best</p>
+          </div>
+          <div class="seg small" id="momentFilter" role="group" aria-label="Moment type">
+            <button data-v="all" class="on">All</button><button data-v="brilliant">Sacrifices</button><button data-v="great">Great finds</button><button data-v="missed">Missed tactics</button><button data-v="blunder">Blunders</button>
+          </div>
+        </div>
+        <div class="moments">
+          <ul id="momentList" class="moment-list"></ul>
+          <div id="momentBoard" class="moment-board"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Analysed games</h2>
+        <p class="card-sub">Most recent first. Chess.com's own accuracy is shown where Chess.com has reviewed the game.</p>
+        <div id="games" class="table-scroll"></div>
+      </section>
+
+      <div class="data-actions">
+        <button type="button" id="exportBtn" class="btn-plain">Export JSON</button>
+        <button type="button" id="clearBtn" class="btn-plain danger">Clear data for this player</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>Independent personal analytics tool. Not affiliated with, endorsed by, or sponsored by Chess.com. Game data from the Chess.com Published-Data API.</p>
+      <p>Engine: <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js 18</a> (<a href="engine/Copying.txt">GPLv3</a>) · Openings: <a href="https://github.com/lichess-org/chess-openings" target="_blank" rel="noopener">lichess-org/chess-openings</a> (CC0) · <a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noopener">chess.js</a> (BSD-2)</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

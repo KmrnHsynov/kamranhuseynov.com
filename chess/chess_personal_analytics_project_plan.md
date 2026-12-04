@@ -1,0 +1,204 @@
+# Chess.com Personal Analytics: Build Plan (v2)
+
+> **Status (2026-12-05):** Phases 1–8 are built and verified in Chrome (desktop and mobile) against real Chess.com games. Phase 9's last step (a project card on `proyektlər.html`) and Phase 10 are still open.
+
+## Overview
+Chess.com's Public API (PubAPI) does not expose the proprietary "Advanced Stats" (Openings, Tactics, Strategy, Endgames, Brilliant moves). This project rebuilds similar insights for any Chess.com username:
+
+1. Fetch raw games (PGN + metadata) from the Chess.com PubAPI.
+2. Parse each game and split it into Opening, Middlegame and Endgame phases.
+3. Evaluate every position with **Stockfish** to get win-probability loss and move accuracy.
+4. Turn those evaluations into **Openings**, **Tactics**, **Strategy** and **Endgames** scores and flag key moments (blunders, missed tactics, sacrifices).
+5. Cache everything locally and render it as an interactive dashboard with charts and a board viewer.
+
+### What changed from v1 and why
+| v1 | v2 | Reason |
+|---|---|---|
+| FastAPI backend, Celery/Redis, Postgres and a VPS | **Fully client-side static app** (vanilla ES modules, no build step) | The host site (kamranhuseynov.com) is static HTML/JS on GitHub Pages. The PubAPI returns `Access-Control-Allow-Origin: *`, and Stockfish runs in the browser as WASM, so a server adds cost and upkeep and buys nothing. |
+| SQLite/Postgres | **IndexedDB** in the visitor's browser | Analyses are per-visitor and per-device; no accounts or hosting needed. |
+| Every move analysed twice (before and after) | **Each position analysed once** | The eval *after* move *n* is the eval *before* move *n+1*. That halves engine time and gives both players' numbers for free. |
+| Raw CPL as the main metric | **Win% loss and Lichess-style accuracy** | CPL overweights moves in positions that are already decided (+8 → +5 is "300 CPL" but changes nothing). Win% is bounded and comparable. |
+| Endgame = both sides ≤ 13 points *including pawns* | ≤ 13 points of **non-pawn** material per side | Counting pawns meant a rook plus eight pawns was "not an endgame" while a queen with no pawns was one. |
+| Tactic = PV1−PV2 gap ≥ 150 cp | Gap measured in **Win%** (≥ 15), second-best not already winning, ≥ 2 legal moves, recaptures excluded | A 150 cp gap at +9 is meaningless, and forced single-move positions aren't tactics. |
+| Sacrifice = "material decreases on the next ply" | Material check **after the opponent's best reply and our follow-up** (engine PV) | Checking one ply ahead flags every ordinary exchange as a sacrifice. |
+| Opening = last ECO book match | Last book match, **capped at ply 30**, with a fallback to the Chess.com `ECOUrl` header for the name | Prevents late transpositions from stretching the opening. Chess.com already names the opening. |
+
+---
+
+## Tech Stack
+- **Language/runtime:** Vanilla JavaScript ES modules, HTML and CSS. No bundler, so the app deploys by copying the folder.
+- **Chess logic:** [`chess.js`](https://github.com/jhlywa/chess.js) 1.x (BSD-2), vendored as `vendor/chess.js`.
+- **Engine:** [Stockfish.js 18](https://github.com/nmrugg/stockfish.js) **lite single-threaded** WASM (≈7 MB, GPLv3), vendored in `engine/`. The single-threaded build needs no COOP/COEP headers, which GitHub Pages can't set. Benchmarked at ~50 ms per position at depth 14 with MultiPV 2.
+- **Parallelism:** a pool of 1 to 4 Stockfish Web Workers (`hardwareConcurrency − 1`), each working on one game at a time. The main thread only drives UCI, which is cheap. Measured: 25 games at depth 12 in about 25 s on an M-series Mac.
+- **Storage:** IndexedDB (`games`, `analyses`, `archives` stores).
+- **Charts:** hand-rolled SVG (line charts with crosshair tooltip, bar lists). No chart library.
+- **Board:** a CSS-grid board with Unicode pieces. It uses no Chess.com assets.
+- **Opening book:** [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0), precompiled to `data/eco.json` keyed by EPD.
+
+---
+
+## Phase 1: Project Structure
+```text
+chess analytics/
+├── index.html              # dashboard shell
+├── css/app.css             # styles (matches kamranhuseynov.com dark theme)
+├── js/
+│   ├── main.js             # UI wiring, filters, rendering
+│   ├── api.js              # Chess.com PubAPI client (serial, backoff, archive caching)
+│   ├── db.js               # IndexedDB wrapper
+│   ├── pgn.js              # PGN → positions, phases, material
+│   ├── engine.js           # UCI driver + pool: each Stockfish runs in its own Web Worker
+│   ├── metrics.js          # win%, accuracy, classification, phase scores, key moments
+│   ├── charts.js           # SVG line chart (crosshair tooltip, table fallback) + inline bars
+│   ├── board.js            # board viewer for key moments
+│   └── dom.js              # DOM helpers (textContent only) and formatters
+├── engine/                 # stockfish-18-lite-single.{js,wasm} + Copying.txt (GPLv3)
+├── vendor/chess.js
+├── data/eco.json           # generated by tools/build-eco.mjs
+├── tools/build-eco.mjs     # TSV → eco.json converter (dev-only)
+└── tests/metrics.test.mjs  # node tests for the pure logic
+```
+
+---
+
+## Phase 2: Fetching Games from the Chess.com PubAPI
+
+### 2.1 Rules
+- **Base URL:** `https://api.chess.com/pub/`. No auth. CORS is open (`Access-Control-Allow-Origin: *`).
+- **User-Agent:** browsers forbid setting it, so the browser's own UA is sent. That is fine for a client app.
+- **Rate limits:** fetch archives **serially** (never in parallel) with a ~250 ms gap. On `429`, back off exponentially (1 s, 2 s, 4 s, then give up).
+- **Caching:** every past month is immutable, so it's stored as `complete` in IndexedDB and never re-fetched. Only the **current month** is re-fetched on each sync.
+
+### 2.2 Workflow
+1. `GET /pub/player/{username}/games/archives` returns a list of monthly URLs.
+2. For each month not cached (plus the current month): `GET …/games/{YYYY}/{MM}`.
+3. Keep games where `rules === "chess"` (drop variants) and `time_class ∈ {bullet, blitz, rapid, daily}`. Rated and unrated are both stored, with an "Rated only" filter.
+4. Store per game: `url` (primary key), `pgn`, `end_time`, `time_class`, `rated`, `color`, `result` (win/draw/loss derived from `white.result`/`black.result`), `player_rating`, `opponent`, `opponent_rating`, `eco_url`, and `accuracies` (Chess.com's own numbers, when present, shown next to ours).
+5. **Sync scope:** the user picks how many recent games to analyse (default 50). Engine time, not fetching, is the bottleneck.
+
+---
+
+## Phase 3: PGN Parsing and Phases
+
+### 3.1 Parsing
+Load each PGN with `chess.js` (`loadPgn`) and replay the moves to produce one record per position: `fen`, `san`, `uci`, side to move, and material counts. The player's color comes from the API's `white.username`/`black.username`, compared case-insensitively.
+
+### 3.2 Phases (per ply)
+1. **Opening:** from ply 1 up to the **last ply whose position (EPD) is in the ECO book**, capped at ply 30. If nothing matches (rare), the first 8 plies are treated as opening.
+2. **Endgame:** begins at the first ply where **each side has ≤ 13 points of non-pawn material** (Q=9, R=5, B=N=3). Examples: R+B vs R+N qualifies; Q+R vs Q+R doesn't.
+3. **Middlegame:** everything between the two. If the endgame starts inside the opening window, the opening window wins.
+
+---
+
+## Phase 4: Engine Evaluation
+
+### 4.1 Settings
+- `setoption name MultiPV value 2`, `Hash 16`, and **depth 12 (Fast)**, **14 (Standard, default)** or **16 (Deep)**, chosen by the user.
+- Analyse **every position once**, including the final position (skipped if it's mate or stalemate, with the score set directly).
+- Store per position: `best` (UCI), `pv` (first 6 plies of PV1), `score1` and `score2`, always from the **side to move's** perspective in centipawns. Mate is mapped to ±(10000 − 10·n) for ordering and **clamped to ±1000 cp** before any Win% math.
+
+### 4.2 From scores to Win% and accuracy
+- `Win%(cp) = 50 + 50 · (2 / (1 + e^(−0.00368208·cp)) − 1)` (Lichess).
+- For the move played from position *i* by the mover:
+  - `winBefore = Win%(score1_i)` (mover's perspective)
+  - `winAfter  = 100 − Win%(score1_{i+1})` (next position is from the opponent's perspective)
+  - `winLoss = max(0, winBefore − winAfter)`
+  - `moveAccuracy = clamp(103.1668 · e^(−0.04354 · winLoss) − 3.1669, 0, 100)`
+- **Game accuracy** = mean of (arithmetic mean, harmonic mean) of move accuracies. That is a simplified version of Lichess's volatility-weighted formula, which still punishes a single big blunder.
+- **ACPL** is still computed (clamped ±1000) for users who know the number.
+
+### 4.3 Move classification (by Win% loss)
+| Class | Win% loss |
+|---|---|
+| Best | played move = engine best |
+| Good | < 5 |
+| Inaccuracy | 5–10 |
+| Mistake | 10–20 |
+| Blunder | ≥ 20 |
+
+These thresholds are slightly looser than Lichess's (5/10/15) so that time-scramble noise in bullet doesn't drown everything.
+
+---
+
+## Phase 5: Advanced Stats (0–100 scores)
+
+All scores use only **the player's moves** and are computed per filter selection (time class, period, color).
+
+### 5.1 Openings
+- **Score:** mean move accuracy in the opening phase.
+- **Also shown:** the "% of games leaving the opening at ≥ −50 cp" exit rate, and an **opening repertoire table** grouped by opening family name: games, W/D/L, score %, avg opening accuracy, and avg eval at the end of the book. That table is the most actionable view.
+
+### 5.2 Tactics
+- **Tactical position:** player to move, ≥ 2 legal moves, `Win%(score1) − Win%(score2) ≥ 15`, the second-best move isn't also winning (`Win%(score2) ≤ 85`), and the best move is **not a plain recapture** on the square the opponent just captured on. Without that exclusion, every routine recapture counts as a tactic.
+- **Score:** % of tactical positions where the player found a move with `winLoss < 5` (normally PV1).
+- **Also shown:** **"Punished blunders"**, which is how often the player kept the advantage after an opponent blunder (opponent's `winLoss ≥ 20`, then player's `winLoss < 10`).
+
+### 5.3 Strategy
+- **Quiet position:** middlegame, not tactical by the definition above.
+- **Score:** mean move accuracy over quiet middlegame moves.
+
+### 5.4 Endgames
+- **Score:** mean move accuracy in the endgame phase.
+- **Also shown:** **conversion rate** (entered the endgame at ≥ +200 cp and won) and **save rate** (entered at ≤ −200 cp and drew or won).
+
+### 5.5 Key moments
+- **Blunder:** player's move with `winLoss ≥ 20`.
+- **Missed tactic:** tactical position where the player's `winLoss ≥ 10`.
+- **Brilliant-style sacrifice** (all must hold):
+  1. The played move is the engine's best, or within 2 Win% of it.
+  2. Not already winning: `winBefore ≤ 85`. Not losing after the move: `winAfter ≥ 40`.
+  3. **Real sacrifice:** after the move, follow the engine's best line for the opponent's reply *and* our follow-up (2 plies of the next position's PV). The player's material balance must end **≥ 2 points lower** than before the move. Pawn promotions count as material.
+- **Great find:** tactical position where the move was the only good one (`winLoss < 2`, PV1−PV2 gap ≥ 25 Win%).
+
+### 5.6 Trends
+For each score, plot the **rolling mean over the last 10 games** in the chart and show the delta between the most recent and previous halves of the selected period on the score tiles.
+
+---
+
+## Phase 6: Storage (IndexedDB)
+| Store | Key | Contents |
+|---|---|---|
+| `archives` | `{username}/{YYYY}/{MM}` | `fetched_at`, `complete` flag |
+| `games` | `url` | game metadata + PGN (Phase 2.2) + `username` index |
+| `analyses` | `url` | `depth`, `version`, per-ply arrays (`best`, `score1`, `score2`, `pv`), `phases`, computed per-game metrics |
+
+`version` is bumped whenever the metric code changes, so stale analyses are recomputed from cached engine output where possible (no re-run of Stockfish unless depth changes).
+
+---
+
+## Phase 7: Dashboard
+- **Header:** username input, **Sync** button, games-to-analyse count, depth selector, progress bar ("Analysed 18 / 50"), cancel.
+- **Filter row (one line, above all charts):** time class (All, Bullet, Blitz, Rapid, Daily), period (30d, 90d, 1y, All), color (Both, White, Black), Rated only.
+- **Overview tiles:** Openings, Tactics, Strategy, Endgames, plus overall accuracy, with deltas.
+- **Charts:**
+  1. **Rating over time** (one line per time class, legend plus direct end labels).
+  2. **Accuracy by phase over time** (rolling 10-game means; four series).
+  3. **Mistakes per game** by phase (bar list).
+- **Openings table** (5.1), sortable.
+- **Key moments gallery:** a board with the position, the played move vs the best move, the eval change, and a link to the game on Chess.com.
+- **Games table:** date, opponent, result, our accuracy vs Chess.com accuracy (when present), opening, and a link.
+- **Data controls:** "Clear data for this user" and "Export JSON".
+
+Every chart gets a hover tooltip and a data-table fallback, and series colors are validated for colorblind separation on the dark surface.
+
+---
+
+## Phase 8: Legal and Branding
+- No Chess.com palettes, piece sets, logos or classification icons are used. The board uses Unicode glyphs and the site's own colors.
+- **Footer disclaimer:** *"Independent personal analytics tool. Not affiliated with, endorsed by, or sponsored by Chess.com. Game data from the Chess.com Published-Data API."*
+- **GPLv3 (Stockfish):** ship `engine/Copying.txt` and link to the Stockfish.js source from the footer.
+
+---
+
+## Phase 9: Deployment
+- **Local:** run `python3 -m http.server 8000` from the site root, then open `http://localhost:8000/chess%20analytics/`. Workers and WASM don't load from `file://`.
+- **Tests:** `node tests/metrics.test.mjs` runs the unit tests. To add a real-engine end-to-end run, pass a PubAPI month JSON and a username, and set `STOCKFISH_INDEX=<path to npm stockfish/index.js>`.
+- **Opening book rebuild:** `node tools/build-eco.mjs <dir with lichess a–e.tsv>`.
+- **Production:** commit the folder to the kamranhuseynov.com repo. GitHub Pages serves `.wasm` with the right MIME type. Consider renaming the folder to `chess-analytics/` so the URL doesn't contain `%20`.
+- Link it from `proyektlər.html` as a new project card.
+
+## Phase 10: Later Ideas
+- Lichess import (their API streams PGN with CORS too).
+- Time-management stats from `[%clk]` comments (time left when blunders happen).
+- Compare against opponents of similar rating.
+- Persist and share a snapshot as a static JSON link.

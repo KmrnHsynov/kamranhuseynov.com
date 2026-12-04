@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-04T20:54:46.815Z",
+        "reason": "Claude: #F6F1E7 cream is the established page background of the live site (kamranhuseynov.com/kamranhuseynov.com/style.css --bg); user asked this page to match the site's current look"
+      }
+    ]
+  }
+}
