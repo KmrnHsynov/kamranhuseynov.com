@@ -1,0 +1,2594 @@
+[
+  {
+    "id": "00081575-b4f2-4699-a5b1-013411734c5c",
+    "emoji": "😨",
+    "image_url": null,
+    "english": "scared",
+    "azerbaijani": "qorxmuş",
+    "category": "emotions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "000c2b67-e408-443b-a291-ad1bf0d43051",
+    "emoji": "🧸",
+    "image_url": null,
+    "english": "toy",
+    "azerbaijani": "oyuncaq",
+    "category": "hobbies",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "008a0181-7ce6-4b1a-bf6b-1dec20d4ff3a",
+    "emoji": "💍",
+    "image_url": null,
+    "english": "ring",
+    "azerbaijani": "üzük",
+    "category": "clothes",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "019a3bd2-c6c9-4b2b-a8bd-7e3ba471cb05",
+    "emoji": "🍐",
+    "image_url": null,
+    "english": "pear",
+    "azerbaijani": "armud",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "0237ab0f-cc5e-4d5b-a680-d4bbf504d638",
+    "emoji": "🩶",
+    "image_url": null,
+    "english": "gray",
+    "azerbaijani": "boz",
+    "category": "colors",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "02cd22df-bd66-4b69-b9f7-ddcec7cb04a8",
+    "emoji": "🌙",
+    "image_url": null,
+    "english": "moon",
+    "azerbaijani": "ay",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "0329ec10-2334-4c08-be4c-524764ec64ed",
+    "emoji": "🥄",
+    "image_url": null,
+    "english": "spoon",
+    "azerbaijani": "qaşıq",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "03479018-7101-4442-aab9-7a25a1c90619",
+    "emoji": "🥒",
+    "image_url": null,
+    "english": "cucumber",
+    "azerbaijani": "xiyar",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "0378d655-a857-4922-b2a2-3a8ee1dc4883",
+    "emoji": "📅",
+    "image_url": null,
+    "english": "calendar",
+    "azerbaijani": "təqvim",
+    "category": "school",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "04f42514-cc7e-4083-adda-5c03d8727a40",
+    "emoji": "🛒",
+    "image_url": null,
+    "english": "buy",
+    "azerbaijani": "almaq",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "06f2a3b3-22f5-4bcf-a58e-5da7e3494ab1",
+    "emoji": "👧",
+    "image_url": null,
+    "english": "girl",
+    "azerbaijani": "qız",
+    "category": "family",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "072e1097-e6f9-449b-9c28-a60090d128a2",
+    "emoji": "👂",
+    "image_url": null,
+    "english": "ear",
+    "azerbaijani": "qulaq",
+    "category": "body",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "083eb778-ff7b-4618-9f1b-7cebe5528372",
+    "emoji": "🐷",
+    "image_url": null,
+    "english": "pig",
+    "azerbaijani": "donuz",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "09988f39-b4fc-4930-8922-1423aa288126",
+    "emoji": "5️⃣",
+    "image_url": null,
+    "english": "five",
+    "azerbaijani": "beş",
+    "category": "numbers",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "09cc7e5e-bdd8-42c8-8cb3-41c62951ca5b",
+    "emoji": "📄",
+    "image_url": null,
+    "english": "paper",
+    "azerbaijani": "kağız",
+    "category": "school",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "0a2d42d4-5b4a-44a3-8656-507e00cdf462",
+    "emoji": "🍌",
+    "image_url": null,
+    "english": "banana",
+    "azerbaijani": "banan",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "0d01c19b-c6a1-4467-b59c-0fb7792fceb5",
+    "emoji": "⌨️",
+    "image_url": null,
+    "english": "keyboard",
+    "azerbaijani": "klaviatura",
+    "category": "technology",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "0d0650f2-526b-4569-b82a-ef700374feb9",
+    "emoji": "👷",
+    "image_url": null,
+    "english": "builder",
+    "azerbaijani": "inşaatçı",
+    "category": "jobs",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "0e9356de-d4d0-4fda-ab42-ce223301e9e4",
+    "emoji": "👖",
+    "image_url": null,
+    "english": "trousers",
+    "azerbaijani": "şalvar",
+    "category": "clothes",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "0f5551f2-7439-4882-93da-6b52358f98f2",
+    "emoji": "🎩",
+    "image_url": null,
+    "english": "hat",
+    "azerbaijani": "şlyapa",
+    "category": "clothes",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "0f66ceac-5827-48e7-945d-0a9368565458",
+    "emoji": "🚌",
+    "image_url": null,
+    "english": "bus",
+    "azerbaijani": "avtobus",
+    "category": "transport",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "1138710c-0788-4b5d-92ee-c093a87403f5",
+    "emoji": "🐬",
+    "image_url": null,
+    "english": "dolphin",
+    "azerbaijani": "delfin",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "12521bc5-1525-4e49-ab02-33f7eafb1413",
+    "emoji": "🤖",
+    "image_url": null,
+    "english": "robot",
+    "azerbaijani": "robot",
+    "category": "technology",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "126b513f-b55c-4ea9-8124-89b39a633626",
+    "emoji": "🧀",
+    "image_url": null,
+    "english": "cheese",
+    "azerbaijani": "pendir",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "12879c25-b6e5-4901-a11f-b2b2675c30f4",
+    "emoji": "🦵",
+    "image_url": null,
+    "english": "leg",
+    "azerbaijani": "ayaq",
+    "category": "body",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "129c538f-0176-4937-b77b-f6d2146452b6",
+    "emoji": "🍽️",
+    "image_url": null,
+    "english": "plate",
+    "azerbaijani": "boşqab",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "13632456-21e9-46cd-b150-a696d0253dd3",
+    "emoji": "💡",
+    "image_url": null,
+    "english": "lamp",
+    "azerbaijani": "lampa",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "13db98e3-3ae0-4914-a645-c57e3dd3dddb",
+    "emoji": "🥔",
+    "image_url": null,
+    "english": "potato",
+    "azerbaijani": "kartof",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "14f788e1-60b1-47b4-a7b0-088059fefb3f",
+    "emoji": "🤒",
+    "image_url": null,
+    "english": "sick",
+    "azerbaijani": "xəstə",
+    "category": "emotions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "16440cf7-0373-494f-8a15-0e613625ccee",
+    "emoji": "🍓",
+    "image_url": null,
+    "english": "strawberry",
+    "azerbaijani": "çiyələk",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "16bc014b-0770-4b35-98b2-bc121ddaec8f",
+    "emoji": "🧤",
+    "image_url": null,
+    "english": "gloves",
+    "azerbaijani": "əlcək",
+    "category": "clothes",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "1792c2e4-0fa2-4b0f-93b4-dc6a57d4bcc7",
+    "emoji": "🦒",
+    "image_url": null,
+    "english": "giraffe",
+    "azerbaijani": "zürafə",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "1a756934-ac9f-4683-93d3-0d0707314df1",
+    "emoji": "🏦",
+    "image_url": null,
+    "english": "bank",
+    "azerbaijani": "bank",
+    "category": "places",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "1a8aa250-b40f-4e0e-bab5-452a4bdeb376",
+    "emoji": "♟️",
+    "image_url": null,
+    "english": "chess",
+    "azerbaijani": "şahmat",
+    "category": "sports",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "2024a0c2-3393-4057-8d94-88d8a8d8b0cf",
+    "emoji": "📖",
+    "image_url": null,
+    "english": "book",
+    "azerbaijani": "kitab",
+    "category": "school",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "22626ab9-76aa-4771-bb2d-328ac59be14a",
+    "emoji": "🕷️",
+    "image_url": null,
+    "english": "spider",
+    "azerbaijani": "hörümçək",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "226afe79-e1fb-4654-adb5-319289d7d777",
+    "emoji": "🐑",
+    "image_url": null,
+    "english": "sheep",
+    "azerbaijani": "qoyun",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "234e79e7-a863-4450-9cfa-5084806d678d",
+    "emoji": "🟢",
+    "image_url": null,
+    "english": "green",
+    "azerbaijani": "yaşıl",
+    "category": "colors",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "23cd394a-7256-4331-a670-0d7ef69e404c",
+    "emoji": "🌅",
+    "image_url": null,
+    "english": "morning",
+    "azerbaijani": "səhər",
+    "category": "time",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "2491eac9-58ed-4d86-ae56-183cfc6606db",
+    "emoji": "⚽",
+    "image_url": null,
+    "english": "football",
+    "azerbaijani": "futbol",
+    "category": "sports",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "251dcba3-ca56-4b5b-844d-48b9346a354f",
+    "emoji": "🧈",
+    "image_url": null,
+    "english": "butter",
+    "azerbaijani": "kərə yağı",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "254559f1-ac84-4d48-b657-fc155ab80a2c",
+    "emoji": "🧦",
+    "image_url": null,
+    "english": "socks",
+    "azerbaijani": "corab",
+    "category": "clothes",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "254ddfd6-1147-41d7-a49d-a045e579fd31",
+    "emoji": "🧩",
+    "image_url": null,
+    "english": "puzzle",
+    "azerbaijani": "pazl",
+    "category": "hobbies",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "261731cf-9bb6-49e1-952b-b2c5d7edbad2",
+    "emoji": "👨‍⚕️",
+    "image_url": null,
+    "english": "doctor",
+    "azerbaijani": "həkim",
+    "category": "jobs",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "28130125-036a-40e6-9e13-22407fa652e8",
+    "emoji": "😢",
+    "image_url": null,
+    "english": "sad",
+    "azerbaijani": "kədərli",
+    "category": "emotions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "29a9bbdd-a041-4058-a437-ca0e2b230767",
+    "emoji": "🚦",
+    "image_url": null,
+    "english": "traffic light",
+    "azerbaijani": "svetofor",
+    "category": "transport",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "29c27cfa-7f2d-4fb4-a002-8a10f8f6ed64",
+    "emoji": "❄️",
+    "image_url": null,
+    "english": "snow",
+    "azerbaijani": "qar",
+    "category": "weather",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "2aa43a74-babf-40f9-b8bb-eb8af704a5c5",
+    "emoji": "🌲",
+    "image_url": null,
+    "english": "forest",
+    "azerbaijani": "meşə",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "2ad42494-a778-488a-aef9-c5b6a188952c",
+    "emoji": "😍",
+    "image_url": null,
+    "english": "love",
+    "azerbaijani": "sevgi",
+    "category": "emotions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "2cb8f108-f773-4e7a-8736-fa7f76253b94",
+    "emoji": "🔴",
+    "image_url": null,
+    "english": "red",
+    "azerbaijani": "qırmızı",
+    "category": "colors",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "2eab553b-dc42-47bd-aadf-7920dc356947",
+    "emoji": "👵",
+    "image_url": null,
+    "english": "grandmother",
+    "azerbaijani": "nənə",
+    "category": "family",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "2f30942f-d970-44a1-9a76-1be00825d11e",
+    "emoji": "🥇",
+    "image_url": null,
+    "english": "medal",
+    "azerbaijani": "medal",
+    "category": "sports",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "30317c47-9777-406e-97b7-842f400b7eb7",
+    "emoji": "⚡",
+    "image_url": null,
+    "english": "lightning",
+    "azerbaijani": "ildırım",
+    "category": "weather",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "30a6e851-90c3-4ba0-9c6a-6e024711c6a7",
+    "emoji": "✏️",
+    "image_url": null,
+    "english": "pencil",
+    "azerbaijani": "karandaş",
+    "category": "school",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "317c630f-8aec-479d-9e9b-a3daaac24c79",
+    "emoji": "☔",
+    "image_url": null,
+    "english": "umbrella",
+    "azerbaijani": "çətir",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "325b1d6c-53af-4935-b9a6-6483b7be64a5",
+    "emoji": "👮",
+    "image_url": null,
+    "english": "police officer",
+    "azerbaijani": "polis",
+    "category": "jobs",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3329d2f0-ad5d-4f8f-a8dc-f61d4147fe4e",
+    "emoji": "😊",
+    "image_url": null,
+    "english": "happy",
+    "azerbaijani": "xoşbəxt",
+    "category": "emotions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "33800143-5d27-441f-a219-2d8a7ae58e04",
+    "emoji": "🎹",
+    "image_url": null,
+    "english": "piano",
+    "azerbaijani": "piano",
+    "category": "hobbies",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "339e50ca-5839-4b6a-92bb-38c4c08d16ad",
+    "emoji": "🌬️",
+    "image_url": null,
+    "english": "wind",
+    "azerbaijani": "külək",
+    "category": "weather",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "33b10607-a27f-4a4e-8119-8da89fe1a5a6",
+    "emoji": "🪥",
+    "image_url": null,
+    "english": "toothbrush",
+    "azerbaijani": "diş fırçası",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3552eb18-222b-4cec-9954-85686305c24f",
+    "emoji": "🕐",
+    "image_url": null,
+    "english": "hour",
+    "azerbaijani": "saat",
+    "category": "time",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "356ac8c3-c6ad-4062-89b5-5292511b6d20",
+    "emoji": "🪑",
+    "image_url": null,
+    "english": "chair",
+    "azerbaijani": "stul",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "367a178b-15b8-4f54-befe-dfd153185e5f",
+    "emoji": "🖥️",
+    "image_url": null,
+    "english": "computer",
+    "azerbaijani": "kompüter",
+    "category": "technology",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "36d15508-e3e1-421b-976f-95135ba1ac72",
+    "emoji": "🍉",
+    "image_url": null,
+    "english": "watermelon",
+    "azerbaijani": "qarpız",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "36ebdbc8-33ae-4ded-862b-437e83410b4b",
+    "emoji": "🥚",
+    "image_url": null,
+    "english": "egg",
+    "azerbaijani": "yumurta",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "374cd6c8-4917-4583-aae6-2ffccc999dbb",
+    "emoji": "🚢",
+    "image_url": null,
+    "english": "ship",
+    "azerbaijani": "gəmi",
+    "category": "transport",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3884507e-6494-47ea-b240-79ca009bcc64",
+    "emoji": "🦷",
+    "image_url": null,
+    "english": "tooth",
+    "azerbaijani": "diş",
+    "category": "body",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "39a3a675-b79a-45d0-b9c4-635bcb8bc128",
+    "emoji": "🌃",
+    "image_url": null,
+    "english": "night",
+    "azerbaijani": "gecə",
+    "category": "time",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3a1bb77b-4bb5-4025-b3e5-3778085391cc",
+    "emoji": "🤼",
+    "image_url": null,
+    "english": "wrestling",
+    "azerbaijani": "güləş",
+    "category": "sports",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3a21c730-5b27-47ac-9619-51b59302a0a7",
+    "emoji": "🌸",
+    "image_url": null,
+    "english": "flower",
+    "azerbaijani": "çiçək",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3a585099-8fc1-485b-ae02-e4961ae55f6c",
+    "emoji": "🐟",
+    "image_url": null,
+    "english": "fish",
+    "azerbaijani": "balıq",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3b565001-4631-4960-b92d-45e1e8ebaa79",
+    "emoji": "⛪",
+    "image_url": null,
+    "english": "church",
+    "azerbaijani": "kilsə",
+    "category": "places",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3c7867a5-8025-4b5d-add5-3890cc043ecf",
+    "emoji": "💧",
+    "image_url": null,
+    "english": "water",
+    "azerbaijani": "su",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3cc76541-7b13-40f9-8587-c9abe4d660cb",
+    "emoji": "🐒",
+    "image_url": null,
+    "english": "monkey",
+    "azerbaijani": "meymun",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3cc95b7e-38a8-4223-87cf-e556d5102524",
+    "emoji": "🎒",
+    "image_url": null,
+    "english": "backpack",
+    "azerbaijani": "bel çantası",
+    "category": "clothes",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3d69c8af-d6fb-4101-a69b-ac95e23ccd23",
+    "emoji": "⛈️",
+    "image_url": null,
+    "english": "storm",
+    "azerbaijani": "fırtına",
+    "category": "weather",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3da2a0c2-8e46-466d-9390-2c6f82b11929",
+    "emoji": "🍊",
+    "image_url": null,
+    "english": "orange",
+    "azerbaijani": "portağal",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3db5f312-5fc1-42fa-85af-2d7302f1e611",
+    "emoji": "🐶",
+    "image_url": null,
+    "english": "dog",
+    "azerbaijani": "it",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3e304369-b60c-4743-aeef-71e1f24f883d",
+    "emoji": "⏱️",
+    "image_url": null,
+    "english": "minute",
+    "azerbaijani": "dəqiqə",
+    "category": "time",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "3ecb67e2-499c-490a-b8eb-5fde6f13626a",
+    "emoji": "😮",
+    "image_url": null,
+    "english": "surprised",
+    "azerbaijani": "təəccüblü",
+    "category": "emotions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "402f2517-697e-4c25-8ce9-eee0115f3203",
+    "emoji": "4️⃣",
+    "image_url": null,
+    "english": "four",
+    "azerbaijani": "dörd",
+    "category": "numbers",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "4032ebae-5014-4d00-b7de-7d8eca678bc5",
+    "emoji": "💇",
+    "image_url": null,
+    "english": "hair",
+    "azerbaijani": "saç",
+    "category": "body",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "4156b938-37d7-4544-8cfe-c2225197125d",
+    "emoji": "🍲",
+    "image_url": null,
+    "english": "soup",
+    "azerbaijani": "şorba",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "42fc831b-9a1b-4464-81db-3059f3d9384b",
+    "emoji": "🗓️",
+    "image_url": null,
+    "english": "week",
+    "azerbaijani": "həftə",
+    "category": "time",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "4394bbc5-a50e-45ff-9653-09950036f97c",
+    "emoji": "🐧",
+    "image_url": null,
+    "english": "penguin",
+    "azerbaijani": "pinqvin",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "444160cd-971a-41fe-bdb2-22db86fe1833",
+    "emoji": "😭",
+    "image_url": null,
+    "english": "cry",
+    "azerbaijani": "ağlamaq",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "4447bd7c-57ee-48eb-a187-a7b1bc0d9e2d",
+    "emoji": "🐱",
+    "image_url": null,
+    "english": "cat",
+    "azerbaijani": "pişik",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "44ef27bd-fb3e-4f49-bbaa-08f57d7cadae",
+    "emoji": "🥛",
+    "image_url": null,
+    "english": "milk",
+    "azerbaijani": "süd",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "453b577c-e65d-4c2d-b2dd-d8674e6283f7",
+    "emoji": "👨‍🚒",
+    "image_url": null,
+    "english": "firefighter",
+    "azerbaijani": "yanğınsöndürən",
+    "category": "jobs",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "456b880c-83d1-43c9-9de2-127c31afe30d",
+    "emoji": "🏫",
+    "image_url": null,
+    "english": "school",
+    "azerbaijani": "məktəb",
+    "category": "places",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "47d224fe-0bd9-42e9-978c-75e0dc5d9b2d",
+    "emoji": "🕌",
+    "image_url": null,
+    "english": "mosque",
+    "azerbaijani": "məscid",
+    "category": "places",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "48029073-7533-44cc-99cd-8c03636b4f7f",
+    "emoji": "🎵",
+    "image_url": null,
+    "english": "music",
+    "azerbaijani": "musiqi",
+    "category": "hobbies",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "48b06cf4-a4ac-4517-ae69-f9b05c5d7722",
+    "emoji": "☀️",
+    "image_url": null,
+    "english": "sun",
+    "azerbaijani": "günəş",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "48c178cb-772e-48aa-be92-525fc22f5d1b",
+    "emoji": "🚑",
+    "image_url": null,
+    "english": "ambulance",
+    "azerbaijani": "təcili yardım maşını",
+    "category": "transport",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "49991f92-cd59-4ee3-9409-b9de2d7ee132",
+    "emoji": "🔵",
+    "image_url": null,
+    "english": "blue",
+    "azerbaijani": "göy",
+    "category": "colors",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "4d0e0459-9c4b-4917-a75d-55c3fae3f90e",
+    "emoji": "🌽",
+    "image_url": null,
+    "english": "corn",
+    "azerbaijani": "qarğıdalı",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "4d98617d-faa6-4211-a42c-527bba9215aa",
+    "emoji": "🧊",
+    "image_url": null,
+    "english": "ice",
+    "azerbaijani": "buz",
+    "category": "weather",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "50265cc5-b371-4daf-a520-413801aeee1f",
+    "emoji": "🦆",
+    "image_url": null,
+    "english": "duck",
+    "azerbaijani": "ördək",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "520f3310-a58a-43ec-8b8a-66b85ed5c823",
+    "emoji": "🐰",
+    "image_url": null,
+    "english": "rabbit",
+    "azerbaijani": "dovşan",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "52e39535-5981-4ab4-accc-b1d216443c3b",
+    "emoji": "👓",
+    "image_url": null,
+    "english": "glasses",
+    "azerbaijani": "eynək",
+    "category": "clothes",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "533208c4-f27d-4da6-905a-ee2b9976aebe",
+    "emoji": "👭",
+    "image_url": null,
+    "english": "sister",
+    "azerbaijani": "bacı",
+    "category": "family",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "5394460f-e979-4e2a-8148-9c9b3eb4d0c3",
+    "emoji": "🐴",
+    "image_url": null,
+    "english": "horse",
+    "azerbaijani": "at",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "56146677-e074-4486-991e-11820e8b36f4",
+    "emoji": "🔬",
+    "image_url": null,
+    "english": "microscope",
+    "azerbaijani": "mikroskop",
+    "category": "school",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "58a6ca6b-ea2e-4194-b64e-bf1f44cdda0e",
+    "emoji": "🏃",
+    "image_url": null,
+    "english": "run",
+    "azerbaijani": "qaçmaq",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "58ebb82b-1e86-4ff8-95ab-82f6e9123f33",
+    "emoji": "🧑‍🎓",
+    "image_url": null,
+    "english": "student",
+    "azerbaijani": "tələbə",
+    "category": "jobs",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "59bd76f0-f81a-4120-82c7-01926b3098ee",
+    "emoji": "🖊️",
+    "image_url": null,
+    "english": "pen",
+    "azerbaijani": "qələm",
+    "category": "school",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "5bc6186c-2913-4952-9c8b-4d4e69a1c34b",
+    "emoji": "🔪",
+    "image_url": null,
+    "english": "knife",
+    "azerbaijani": "bıçaq",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "5bc6fd93-2e9e-44ef-8dfa-0e7a541cc45f",
+    "emoji": "🌉",
+    "image_url": null,
+    "english": "bridge",
+    "azerbaijani": "körpü",
+    "category": "places",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "5cd7ca25-91f2-455a-aade-ad24fb548ea5",
+    "emoji": "👨",
+    "image_url": null,
+    "english": "man",
+    "azerbaijani": "kişi",
+    "category": "family",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "5d945024-c4c7-4096-8d6d-87638fec3440",
+    "emoji": "📏",
+    "image_url": null,
+    "english": "ruler",
+    "azerbaijani": "xətkeş",
+    "category": "school",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "5ef2fc84-0216-48d5-8223-5d49139b249e",
+    "emoji": "🏨",
+    "image_url": null,
+    "english": "hotel",
+    "azerbaijani": "otel",
+    "category": "places",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "60d9e048-4316-481d-811c-7de89524b45d",
+    "emoji": "🍒",
+    "image_url": null,
+    "english": "cherry",
+    "azerbaijani": "gilas",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "614f74ec-947f-4072-bd5f-5e9d3a44b67f",
+    "emoji": "📓",
+    "image_url": null,
+    "english": "notebook",
+    "azerbaijani": "dəftər",
+    "category": "school",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "61aae756-4df9-497d-b180-9e5ceb3d71db",
+    "emoji": "🍅",
+    "image_url": null,
+    "english": "tomato",
+    "azerbaijani": "pomidor",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "63f8de44-63cd-4151-bc2f-d09b853ab922",
+    "emoji": "🐭",
+    "image_url": null,
+    "english": "mouse",
+    "azerbaijani": "siçan",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "64e10b12-2831-4b48-8cde-a3058d6dae5d",
+    "emoji": "🧑‍🍳",
+    "image_url": null,
+    "english": "cook",
+    "azerbaijani": "yemək bişirmək",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "651cd1f6-f069-4503-a57d-2c9753425f4f",
+    "emoji": "🏢",
+    "image_url": null,
+    "english": "office",
+    "azerbaijani": "ofis",
+    "category": "places",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "653c2cac-a2b1-4276-b91d-0581ef979f28",
+    "emoji": "🥕",
+    "image_url": null,
+    "english": "carrot",
+    "azerbaijani": "kök",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "65ca56e3-72b2-4418-8764-7e6e747ea4fb",
+    "emoji": "🏖️",
+    "image_url": null,
+    "english": "beach",
+    "azerbaijani": "çimərlik",
+    "category": "places",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "66160764-3551-4800-98b5-2de623d37ac6",
+    "emoji": "🏐",
+    "image_url": null,
+    "english": "volleyball",
+    "azerbaijani": "voleybol",
+    "category": "sports",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "6626bde3-6e84-442d-97c5-75c4b408853a",
+    "emoji": "🍦",
+    "image_url": null,
+    "english": "ice cream",
+    "azerbaijani": "dondurma",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "66c0bcd0-be5e-44f9-906d-34bd01ab5218",
+    "emoji": "✂️",
+    "image_url": null,
+    "english": "scissors",
+    "azerbaijani": "qayçı",
+    "category": "school",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "6702ddf5-e281-43c0-a6b6-1d7f6e75a746",
+    "emoji": "🧄",
+    "image_url": null,
+    "english": "garlic",
+    "azerbaijani": "sarımsaq",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "67e0e642-ec2b-4ec2-b696-5d58262fda7c",
+    "emoji": "🍑",
+    "image_url": null,
+    "english": "peach",
+    "azerbaijani": "şaftalı",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "68c2b41c-0d64-4b0d-bd85-b154ced25696",
+    "emoji": "🍯",
+    "image_url": null,
+    "english": "honey",
+    "azerbaijani": "bal",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "696ba667-a3a7-4bf6-8a80-dd7d8fe16916",
+    "emoji": "🏍️",
+    "image_url": null,
+    "english": "motorcycle",
+    "azerbaijani": "motosiklet",
+    "category": "transport",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "6a08371f-66da-423d-baf4-35825795fefa",
+    "emoji": "🍚",
+    "image_url": null,
+    "english": "rice",
+    "azerbaijani": "düyü",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "6a7facd1-3dad-4355-8a7f-84f9539c4bc0",
+    "emoji": "🍋",
+    "image_url": null,
+    "english": "lemon",
+    "azerbaijani": "limon",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "6b477c2f-1697-474f-8ed6-fc10e04c6aa0",
+    "emoji": "🏜️",
+    "image_url": null,
+    "english": "desert",
+    "azerbaijani": "səhra",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "6be3fc57-8129-473b-989a-7e24a194bb0d",
+    "emoji": "🏓",
+    "image_url": null,
+    "english": "table tennis",
+    "azerbaijani": "stolüstü tennis",
+    "category": "sports",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "6ed2030a-1af9-4f01-a57e-75796a515edf",
+    "emoji": "👦",
+    "image_url": null,
+    "english": "boy",
+    "azerbaijani": "oğlan",
+    "category": "family",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "6fdde2a0-7f3a-4e3a-a48f-b75babdecadf",
+    "emoji": "🐍",
+    "image_url": null,
+    "english": "snake",
+    "azerbaijani": "ilan",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "70a93fd9-26fb-4e5c-9e0d-8df44ef62acc",
+    "emoji": "❤️",
+    "image_url": null,
+    "english": "heart",
+    "azerbaijani": "ürək",
+    "category": "body",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "70c8ac37-a869-4fa1-a884-8ab9cff19592",
+    "emoji": "👩",
+    "image_url": null,
+    "english": "woman",
+    "azerbaijani": "qadın",
+    "category": "family",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "7166276d-c6f5-46b2-89e7-e8ac4d755a8a",
+    "emoji": "🥗",
+    "image_url": null,
+    "english": "salad",
+    "azerbaijani": "salat",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "7284d7b6-a2f7-480d-8803-913227d3bd3c",
+    "emoji": "🍰",
+    "image_url": null,
+    "english": "cake",
+    "azerbaijani": "tort",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "73baadef-9573-4510-89fe-2a678c32a50d",
+    "emoji": "🥤",
+    "image_url": null,
+    "english": "drink",
+    "azerbaijani": "içmək",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "740527c1-c80d-4c85-afef-d5894bbccde6",
+    "emoji": "🐔",
+    "image_url": null,
+    "english": "chicken",
+    "azerbaijani": "toyuq",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "742b22e6-3f7e-477e-9b38-a2546a03a7a7",
+    "emoji": "🧑‍🎨",
+    "image_url": null,
+    "english": "artist",
+    "azerbaijani": "rəssam",
+    "category": "jobs",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "74c7e3f1-18e9-4098-9bae-c6d65952144c",
+    "emoji": "👞",
+    "image_url": null,
+    "english": "shoe",
+    "azerbaijani": "ayaqqabı",
+    "category": "clothes",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "76df595b-0ab9-46ec-bd50-95f0c371638b",
+    "emoji": "🎉",
+    "image_url": null,
+    "english": "holiday",
+    "azerbaijani": "bayram",
+    "category": "time",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "77c90a93-6d90-4ee6-b07e-a744675093a6",
+    "emoji": "🏎️",
+    "image_url": "https://www.architecturaldigest.com/story/i-test-drove-lamborghinis-dollar600000-car-heres-what-i-thought-of-their-most-powerful-car-ever",
+    "english": "car",
+    "azerbaijani": "maşın",
+    "category": "car",
+    "created_at": "2026-12-01T11:19:48.037408+00:00"
+  },
+  {
+    "id": "7b6a7c88-620f-4319-a233-a0f123e5608e",
+    "emoji": "👅",
+    "image_url": null,
+    "english": "tongue",
+    "azerbaijani": "dil",
+    "category": "body",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "7caabbc4-d885-436f-afd8-4f4493a1cd84",
+    "emoji": "🦊",
+    "image_url": null,
+    "english": "fox",
+    "azerbaijani": "tülkü",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "7eb0e73a-d4e5-4d4e-b580-b5617cec0218",
+    "emoji": "🏪",
+    "image_url": null,
+    "english": "shop",
+    "azerbaijani": "mağaza",
+    "category": "places",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "7fb6077e-4c0f-48ec-a627-1fcc72c82595",
+    "emoji": "🎬",
+    "image_url": null,
+    "english": "movie",
+    "azerbaijani": "film",
+    "category": "hobbies",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "805ca10f-5c0f-4716-b6ea-1b9706c2cc6a",
+    "emoji": "🎾",
+    "image_url": null,
+    "english": "tennis",
+    "azerbaijani": "tennis",
+    "category": "sports",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "812d3aed-f2ba-4ad2-93b5-4c33e5d2a8af",
+    "emoji": "🌪️",
+    "image_url": null,
+    "english": "tornado",
+    "azerbaijani": "qasırğa",
+    "category": "weather",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "821e7ae8-d691-48ba-8dbd-52ba38a2c794",
+    "emoji": "🛌",
+    "image_url": null,
+    "english": "sleep",
+    "azerbaijani": "yatmaq",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "824e4f83-9a73-4eed-b0aa-733e5a0fc59c",
+    "emoji": "🦴",
+    "image_url": null,
+    "english": "bone",
+    "azerbaijani": "sümük",
+    "category": "body",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "831c276f-35f1-4f0d-9e8f-84a27cf3d9b3",
+    "emoji": "👩‍🔬",
+    "image_url": null,
+    "english": "scientist",
+    "azerbaijani": "alim",
+    "category": "jobs",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "83c36084-f761-4e69-adb4-032766d36931",
+    "emoji": "🍵",
+    "image_url": null,
+    "english": "tea",
+    "azerbaijani": "çay",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "874ee6d5-3e28-40ff-8afa-f015140cc1f9",
+    "emoji": "🏀",
+    "image_url": null,
+    "english": "basketball",
+    "azerbaijani": "basketbol",
+    "category": "sports",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "89a89a8d-1fc5-4652-9295-ff89093d13a5",
+    "emoji": "🏞️",
+    "image_url": null,
+    "english": "river",
+    "azerbaijani": "çay",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "89d5b058-f0f9-4d6a-8efa-202c903f95d3",
+    "emoji": "🏋️",
+    "image_url": null,
+    "english": "weightlifting",
+    "azerbaijani": "ağır atletika",
+    "category": "sports",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "8a30ab81-4a1c-467a-ab28-2fb4ab8ff27e",
+    "emoji": "🧠",
+    "image_url": null,
+    "english": "brain",
+    "azerbaijani": "beyin",
+    "category": "body",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "8bac38d8-9e75-4673-ae03-4de8b9ad9f26",
+    "emoji": "🤔",
+    "image_url": null,
+    "english": "think",
+    "azerbaijani": "düşünmək",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "8d2a8176-68e9-4f87-bd15-36e50b870e15",
+    "emoji": "🎨",
+    "image_url": null,
+    "english": "draw",
+    "azerbaijani": "şəkil çəkmək",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "8d2e1896-54be-4ca2-888c-c637fa5c41e2",
+    "emoji": "🦈",
+    "image_url": null,
+    "english": "shark",
+    "azerbaijani": "köpəkbalığı",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "8d8c9959-a7b7-422a-86c5-e2e24885952d",
+    "emoji": "🛏️",
+    "image_url": null,
+    "english": "bed",
+    "azerbaijani": "çarpayı",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "8e4e37ab-b850-48d7-baa5-7c85ae8a9fc7",
+    "emoji": "👃",
+    "image_url": null,
+    "english": "nose",
+    "azerbaijani": "burun",
+    "category": "body",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "8f5470bc-d6fd-4ee4-abd7-05b460f306d3",
+    "emoji": "📆",
+    "image_url": null,
+    "english": "month",
+    "azerbaijani": "ay",
+    "category": "time",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "8f61477e-d83f-4328-88ba-f74e83b31e7d",
+    "emoji": "🏠",
+    "image_url": null,
+    "english": "house",
+    "azerbaijani": "ev",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "901c5f95-e482-40c1-b77b-2daa29a1b9e9",
+    "emoji": "3️⃣",
+    "image_url": null,
+    "english": "three",
+    "azerbaijani": "üç",
+    "category": "numbers",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "904a17ef-68bf-40f1-b58e-9874a16e57b0",
+    "emoji": "🌹",
+    "image_url": null,
+    "english": "rose",
+    "azerbaijani": "qızılgül",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "9060fcd6-9c12-4dd0-9177-dbd8a7590091",
+    "emoji": "🥊",
+    "image_url": null,
+    "english": "boxing",
+    "azerbaijani": "boks",
+    "category": "sports",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "91204573-08bd-47da-881a-d57d84a91c5f",
+    "emoji": "👬",
+    "image_url": null,
+    "english": "brother",
+    "azerbaijani": "qardaş",
+    "category": "family",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "92b3b0c6-8fea-4ec6-9224-2a096c1cd5f9",
+    "emoji": "🎮",
+    "image_url": null,
+    "english": "play",
+    "azerbaijani": "oynamaq",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "93094447-cb6e-4570-a6f8-2dfd0b2f3108",
+    "emoji": "🚁",
+    "image_url": null,
+    "english": "helicopter",
+    "azerbaijani": "helikopter",
+    "category": "transport",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "953f60b5-d517-4ddf-8354-6ee983b4a57c",
+    "emoji": "🍍",
+    "image_url": null,
+    "english": "pineapple",
+    "azerbaijani": "ananas",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "959b77cf-11dd-40b4-9a3f-87990b5f2fc6",
+    "emoji": "📝",
+    "image_url": null,
+    "english": "homework",
+    "azerbaijani": "ev tapşırığı",
+    "category": "school",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "95bedcdf-00b3-4937-9fc5-369719e08b90",
+    "emoji": "👶",
+    "image_url": null,
+    "english": "baby",
+    "azerbaijani": "körpə",
+    "category": "family",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "9768e7c7-9007-413a-ae3f-0a1ef86ab58c",
+    "emoji": "👜",
+    "image_url": null,
+    "english": "bag",
+    "azerbaijani": "çanta",
+    "category": "clothes",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "98cff8c6-8438-4388-8e0a-9ea8f71b7569",
+    "emoji": "😂",
+    "image_url": null,
+    "english": "laugh",
+    "azerbaijani": "gülmək",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "9b65470b-ced6-46a6-b064-5b773949fcc3",
+    "emoji": "🧢",
+    "image_url": null,
+    "english": "cap",
+    "azerbaijani": "kepka",
+    "category": "clothes",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "9c862130-68c4-4f57-be02-0a62e9417afc",
+    "emoji": "👨‍🌾",
+    "image_url": null,
+    "english": "farmer",
+    "azerbaijani": "fermer",
+    "category": "jobs",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "9d30c327-e3dc-4447-8bb0-5e4b0b38f9c3",
+    "emoji": "☕",
+    "image_url": null,
+    "english": "coffee",
+    "azerbaijani": "qəhvə",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "9e41f29d-2b84-45de-a058-270d5432ad70",
+    "emoji": "🌞",
+    "image_url": null,
+    "english": "day",
+    "azerbaijani": "gün",
+    "category": "time",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "9ecbfcee-15e2-4644-974d-bf0fbcf90c52",
+    "emoji": "📷",
+    "image_url": null,
+    "english": "camera",
+    "azerbaijani": "kamera",
+    "category": "technology",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "9f03ec5f-ab3c-4894-b679-e4b0905cf680",
+    "emoji": "🚶",
+    "image_url": null,
+    "english": "walk",
+    "azerbaijani": "yerimək",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "a17a7bf9-9886-4bf8-b733-96c23086dd9e",
+    "emoji": "🦋",
+    "image_url": null,
+    "english": "butterfly",
+    "azerbaijani": "kəpənək",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "a2ea4a1d-2b15-41c2-b997-1afd8fae06ce",
+    "emoji": "🍫",
+    "image_url": null,
+    "english": "chocolate",
+    "azerbaijani": "şokolad",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "a3d08c4f-826d-4d27-a468-851f09783081",
+    "emoji": "🐻",
+    "image_url": null,
+    "english": "bear",
+    "azerbaijani": "ayı",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "a4542784-4f03-4458-a5ac-9736ca8b530f",
+    "emoji": "☁️",
+    "image_url": null,
+    "english": "cloud",
+    "azerbaijani": "bulud",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "a45e150c-294d-4a05-9d44-f1c2c0e6715e",
+    "emoji": "⛷️",
+    "image_url": null,
+    "english": "skiing",
+    "azerbaijani": "xizək sürmə",
+    "category": "sports",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "a4846f6a-732a-42aa-b0f0-fd6d4ca08de0",
+    "emoji": "🧅",
+    "image_url": null,
+    "english": "onion",
+    "azerbaijani": "soğan",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "a6f919d1-6555-43ba-a0a2-83e88e3b3d4f",
+    "emoji": "🌇",
+    "image_url": null,
+    "english": "evening",
+    "azerbaijani": "axşam",
+    "category": "time",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "a7c327c5-3d08-4261-b88a-a3461e0cf040",
+    "emoji": "🧼",
+    "image_url": null,
+    "english": "soap",
+    "azerbaijani": "sabun",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "aadd7dd7-4b50-4eb1-90ba-2bce7ee91720",
+    "emoji": "📚",
+    "image_url": null,
+    "english": "read",
+    "azerbaijani": "oxumaq",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ab0c1e65-64ce-4b4a-8af7-5583a1f2b3ea",
+    "emoji": "🏆",
+    "image_url": null,
+    "english": "trophy",
+    "azerbaijani": "kubok",
+    "category": "sports",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ab118768-bb41-4ae2-b1fa-523c59ace015",
+    "emoji": "👴",
+    "image_url": null,
+    "english": "grandfather",
+    "azerbaijani": "baba",
+    "category": "family",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ac076975-1a61-4c79-887c-93edaecf69c2",
+    "emoji": "📧",
+    "image_url": null,
+    "english": "email",
+    "azerbaijani": "e-poçt",
+    "category": "technology",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ac9acdf2-6fb2-4ba4-bfe7-094b44c2531f",
+    "emoji": "7️⃣",
+    "image_url": null,
+    "english": "seven",
+    "azerbaijani": "yeddi",
+    "category": "numbers",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "acf142f3-79b4-440c-b1e1-36494570458a",
+    "emoji": "🐸",
+    "image_url": null,
+    "english": "frog",
+    "azerbaijani": "qurbağa",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ae26eb7a-319e-45da-b7a5-0fee59f8ee20",
+    "emoji": "🌳",
+    "image_url": null,
+    "english": "tree",
+    "azerbaijani": "ağac",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "af124c4d-1f01-49ab-907c-9e663517b280",
+    "emoji": "🍞",
+    "image_url": null,
+    "english": "bread",
+    "azerbaijani": "çörək",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "af9ac120-1505-4f19-8c9d-b53f05110a96",
+    "emoji": "😋",
+    "image_url": null,
+    "english": "eat",
+    "azerbaijani": "yemək",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "b1be1b81-0e73-41e4-adfd-53fbbd7eee4d",
+    "emoji": "🏥",
+    "image_url": null,
+    "english": "hospital",
+    "azerbaijani": "xəstəxana",
+    "category": "places",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "b2531670-c36d-4fd8-960c-f251712646b6",
+    "emoji": "🗺️",
+    "image_url": null,
+    "english": "map",
+    "azerbaijani": "xəritə",
+    "category": "school",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "b2c63daf-168c-4902-8cac-d56b19b64d0b",
+    "emoji": "🌈",
+    "image_url": null,
+    "english": "rainbow",
+    "azerbaijani": "göy qurşağı",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "b4df4652-3200-4543-a409-f71ffa4dff2a",
+    "emoji": "🫑",
+    "image_url": null,
+    "english": "pepper",
+    "azerbaijani": "bibər",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "b687ffeb-7244-4700-90eb-27eff9798c4f",
+    "emoji": "🐢",
+    "image_url": null,
+    "english": "turtle",
+    "azerbaijani": "tısbağa",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "b7db90a5-aa6d-4a76-84e1-85a642ae7cb5",
+    "emoji": "😠",
+    "image_url": null,
+    "english": "angry",
+    "azerbaijani": "əsəbi",
+    "category": "emotions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "b888f89c-c21c-47aa-9e62-5c4cb1d7ba99",
+    "emoji": "💻",
+    "image_url": null,
+    "english": "laptop",
+    "azerbaijani": "noutbuk",
+    "category": "technology",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "b9d9e26f-d36f-4955-a66d-f8019343469a",
+    "emoji": "🟤",
+    "image_url": null,
+    "english": "brown",
+    "azerbaijani": "qəhvəyi",
+    "category": "colors",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "bcf33ede-2403-4db0-9087-9f4d82066fd8",
+    "emoji": "💪",
+    "image_url": null,
+    "english": "arm",
+    "azerbaijani": "qol",
+    "category": "body",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "bd0eb894-3121-43b2-b1d2-eaf3f74f1fdf",
+    "emoji": "👆",
+    "image_url": null,
+    "english": "finger",
+    "azerbaijani": "barmaq",
+    "category": "body",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "be080f46-17a5-4078-b83e-542ac1f548bb",
+    "emoji": "✋",
+    "image_url": null,
+    "english": "hand",
+    "azerbaijani": "əl",
+    "category": "body",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "bf20e5c7-f3e0-4875-822f-4f052c5f0fd3",
+    "emoji": "🏛️",
+    "image_url": null,
+    "english": "museum",
+    "azerbaijani": "muzey",
+    "category": "places",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "c2933371-6358-4573-b661-4d26b55f5e4e",
+    "emoji": "🏘️",
+    "image_url": null,
+    "english": "village",
+    "azerbaijani": "kənd",
+    "category": "places",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "c2d47cf9-aab8-426c-883d-4384707ba4f6",
+    "emoji": "👨‍👩‍👧",
+    "image_url": null,
+    "english": "family",
+    "azerbaijani": "ailə",
+    "category": "family",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "c2ee1c13-379b-4b19-87c5-507374edb958",
+    "emoji": "🏔️",
+    "image_url": null,
+    "english": "mountain",
+    "azerbaijani": "dağ",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "c3464006-7079-45d2-9452-048d2aebbdba",
+    "emoji": "🍃",
+    "image_url": null,
+    "english": "leaf",
+    "azerbaijani": "yarpaq",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "c46da4a1-554f-4617-adfb-93b8ea098763",
+    "emoji": "👄",
+    "image_url": null,
+    "english": "mouth",
+    "azerbaijani": "ağız",
+    "category": "body",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "c485de7c-80c2-42ab-99ce-45d9c28a1519",
+    "emoji": "🍇",
+    "image_url": null,
+    "english": "grapes",
+    "azerbaijani": "üzüm",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "c6079589-9ce0-49f2-ae34-299002011473",
+    "emoji": "🏙️",
+    "image_url": null,
+    "english": "city",
+    "azerbaijani": "şəhər",
+    "category": "places",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "c66bad4a-0acc-4bbb-bd09-c755a4371e8e",
+    "emoji": "🐝",
+    "image_url": null,
+    "english": "bee",
+    "azerbaijani": "arı",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "c8126b01-ddbd-400d-b5f1-beca1e77d36c",
+    "emoji": "🧑‍🤝‍🧑",
+    "image_url": null,
+    "english": "friend",
+    "azerbaijani": "dost",
+    "category": "family",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "c9cb7aae-7cdc-4dbf-972e-301259b67367",
+    "emoji": "🦁",
+    "image_url": null,
+    "english": "lion",
+    "azerbaijani": "şir",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ca3eceda-7c66-491e-a1ec-725c474f908b",
+    "emoji": "6️⃣",
+    "image_url": null,
+    "english": "six",
+    "azerbaijani": "altı",
+    "category": "numbers",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "cb0cb2ba-7e51-45d7-ae0d-b9248650e487",
+    "emoji": "👨‍🍳",
+    "image_url": null,
+    "english": "chef",
+    "azerbaijani": "aşpaz",
+    "category": "jobs",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "cb2c51c6-33bb-4d56-9bfe-706becdf1c46",
+    "emoji": "🏊",
+    "image_url": null,
+    "english": "swim",
+    "azerbaijani": "üzmək",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "cb851196-f3c3-4e45-adf3-60de3a163ebd",
+    "emoji": "🔥",
+    "image_url": null,
+    "english": "fire",
+    "azerbaijani": "od",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "cbbe504e-e4f4-4a62-9f22-79db7f805f75",
+    "emoji": "🚲",
+    "image_url": null,
+    "english": "bicycle",
+    "azerbaijani": "velosiped",
+    "category": "transport",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "cea09514-55bd-4287-b3d2-7e2ea7463d01",
+    "emoji": "🗣️",
+    "image_url": null,
+    "english": "speak",
+    "azerbaijani": "danışmaq",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "cf7ae590-ea8d-4fd5-846f-6cbb8d224ed8",
+    "emoji": "🩷",
+    "image_url": null,
+    "english": "pink",
+    "azerbaijani": "çəhrayı",
+    "category": "colors",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d0943e89-0ad7-4803-8fb9-c635eeb048a3",
+    "emoji": "🟡",
+    "image_url": null,
+    "english": "yellow",
+    "azerbaijani": "sarı",
+    "category": "colors",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d121a83f-abc0-4f5b-808a-c91d6e043837",
+    "emoji": "🍪",
+    "image_url": null,
+    "english": "cookie",
+    "azerbaijani": "peçenye",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d189c13c-34e9-487a-9a12-19fa0ddf3b06",
+    "emoji": "🎂",
+    "image_url": null,
+    "english": "birthday",
+    "azerbaijani": "ad günü",
+    "category": "time",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d1dbd933-fd72-4e99-8d4f-1aed00cef8b6",
+    "emoji": "🔔",
+    "image_url": null,
+    "english": "bell",
+    "azerbaijani": "zəng",
+    "category": "school",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d23a168a-e33b-479c-ba56-b1366f9f5428",
+    "emoji": "🐯",
+    "image_url": null,
+    "english": "tiger",
+    "azerbaijani": "pələng",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d32e4ed5-7bec-4988-bec5-a507af877055",
+    "emoji": "👁️",
+    "image_url": null,
+    "english": "eye",
+    "azerbaijani": "göz",
+    "category": "body",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d51cef33-04e2-4a98-aa9f-5f6eb85fd87b",
+    "emoji": "👩‍🏫",
+    "image_url": null,
+    "english": "teacher",
+    "azerbaijani": "müəllim",
+    "category": "jobs",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d54e1f36-a65e-4787-b93a-fcc84a5ffcfe",
+    "emoji": "🚂",
+    "image_url": null,
+    "english": "train",
+    "azerbaijani": "qatar",
+    "category": "transport",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d6eed166-bc68-44bb-9ac6-c4c76b2e1f8e",
+    "emoji": "🎧",
+    "image_url": null,
+    "english": "headphones",
+    "azerbaijani": "qulaqlıq",
+    "category": "technology",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d72cc3a8-190f-4e7a-ae74-71cd1ed4291f",
+    "emoji": "🚪",
+    "image_url": null,
+    "english": "door",
+    "azerbaijani": "qapı",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d78b1fb5-61a0-4b36-adb2-b56b4ab3c04c",
+    "emoji": "⭐",
+    "image_url": null,
+    "english": "star",
+    "azerbaijani": "ulduz",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d8481e3a-015b-4f99-8965-15aa64a90a6a",
+    "emoji": "🚿",
+    "image_url": null,
+    "english": "shower",
+    "azerbaijani": "duş",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d8dc1c9a-62a6-4514-9e87-07ae8d137ff7",
+    "emoji": "⚪",
+    "image_url": null,
+    "english": "white",
+    "azerbaijani": "ağ",
+    "category": "colors",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d91b2207-f6b6-4b5e-b5a6-881b673e9155",
+    "emoji": "🌧️",
+    "image_url": null,
+    "english": "rain",
+    "azerbaijani": "yağış",
+    "category": "weather",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "d94ec052-9af4-4dd3-9c78-faae6873871b",
+    "emoji": "👨‍💻",
+    "image_url": null,
+    "english": "programmer",
+    "azerbaijani": "proqramçı",
+    "category": "jobs",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "da356d47-bd26-428e-b8ff-da0a25bc38f7",
+    "emoji": "🧥",
+    "image_url": null,
+    "english": "coat",
+    "azerbaijani": "palto",
+    "category": "clothes",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "daa87b8d-25fc-4c08-aec1-0d4bf93ac561",
+    "emoji": "🔟",
+    "image_url": null,
+    "english": "ten",
+    "azerbaijani": "on",
+    "category": "numbers",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "dadeeb6c-97c8-481b-a969-29ab238d0328",
+    "emoji": "💃",
+    "image_url": null,
+    "english": "dance",
+    "azerbaijani": "rəqs etmək",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "dc2efa3f-1806-415d-b5e5-2d6611d30482",
+    "emoji": "🎤",
+    "image_url": null,
+    "english": "sing",
+    "azerbaijani": "mahnı oxumaq",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "dd33b7ab-9b66-4993-ae9d-f9a3564ce8e3",
+    "emoji": "🖱️",
+    "image_url": null,
+    "english": "computer mouse",
+    "azerbaijani": "kompüter siçanı",
+    "category": "technology",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "dd434d7e-7b1d-4733-b6a4-27992803592d",
+    "emoji": "🚕",
+    "image_url": null,
+    "english": "taxi",
+    "azerbaijani": "taksi",
+    "category": "transport",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "de6ffd7f-85f8-406c-95d6-3f0e967f9baa",
+    "emoji": "🛋️",
+    "image_url": null,
+    "english": "sofa",
+    "azerbaijani": "divan",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "e057bab0-c2a0-40d3-9889-8ace4e6946aa",
+    "emoji": "🎸",
+    "image_url": null,
+    "english": "guitar",
+    "azerbaijani": "gitara",
+    "category": "hobbies",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "e093a9a8-53c0-4ba1-ab69-a41ef4087974",
+    "emoji": "9️⃣",
+    "image_url": null,
+    "english": "nine",
+    "azerbaijani": "doqquz",
+    "category": "numbers",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "e094f409-2853-4207-bc26-dcbcbbb16c16",
+    "emoji": "📱",
+    "image_url": null,
+    "english": "phone",
+    "azerbaijani": "telefon",
+    "category": "technology",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "e1265f7e-560e-41f2-9cfb-8013b1e80526",
+    "emoji": "🐄",
+    "image_url": null,
+    "english": "cow",
+    "azerbaijani": "inək",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "e26a9f51-fb35-4a54-943a-254b1b103c29",
+    "emoji": "👩‍⚕️",
+    "image_url": null,
+    "english": "nurse",
+    "azerbaijani": "tibb bacısı",
+    "category": "jobs",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "e3a85344-5ef7-4227-b877-1cfe1fafff40",
+    "emoji": "🍴",
+    "image_url": null,
+    "english": "fork",
+    "azerbaijani": "çəngəl",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "e3ac43a1-7d70-49b9-bbdd-de26ba8f79e1",
+    "emoji": "1️⃣",
+    "image_url": null,
+    "english": "one",
+    "azerbaijani": "bir",
+    "category": "numbers",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "e5031bb3-5e07-413b-a4e3-53542fcc1b5c",
+    "emoji": "👗",
+    "image_url": null,
+    "english": "dress",
+    "azerbaijani": "don",
+    "category": "clothes",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "e6754564-922e-4a42-8da5-f219d688cd43",
+    "emoji": "🎈",
+    "image_url": null,
+    "english": "balloon",
+    "azerbaijani": "şar",
+    "category": "hobbies",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "e87eade3-92a9-429c-b203-8ddfb25ca1df",
+    "emoji": "👨‍👧",
+    "image_url": null,
+    "english": "father",
+    "azerbaijani": "ata",
+    "category": "family",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "e929da72-dc13-4804-bc78-7788c664ebdd",
+    "emoji": "🪟",
+    "image_url": null,
+    "english": "window",
+    "azerbaijani": "pəncərə",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ea88fd11-1da5-4614-8533-095c2f9834f1",
+    "emoji": "🥶",
+    "image_url": null,
+    "english": "cold",
+    "azerbaijani": "soyuq",
+    "category": "emotions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ea8dbcc6-b284-4e13-b63c-123dd0a35347",
+    "emoji": "✍️",
+    "image_url": null,
+    "english": "write",
+    "azerbaijani": "yazmaq",
+    "category": "actions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "eab7c1cf-c7ce-4255-8307-e583fe8f91e7",
+    "emoji": "🐘",
+    "image_url": null,
+    "english": "elephant",
+    "azerbaijani": "fil",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ec3b1e2b-8328-4708-b624-896664d5b524",
+    "emoji": "🌐",
+    "image_url": null,
+    "english": "globe",
+    "azerbaijani": "qlobus",
+    "category": "school",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ecd16790-ed43-404b-a732-09373126349b",
+    "emoji": "🎻",
+    "image_url": null,
+    "english": "violin",
+    "azerbaijani": "skripka",
+    "category": "hobbies",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ecf48941-3548-440a-a456-e7c7180c96f9",
+    "emoji": "🌫️",
+    "image_url": null,
+    "english": "fog",
+    "azerbaijani": "duman",
+    "category": "weather",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ed84e57b-f70a-40a2-8d06-680c92b9aa8c",
+    "emoji": "🥩",
+    "image_url": null,
+    "english": "meat",
+    "azerbaijani": "ət",
+    "category": "food",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ed9c4207-2301-4d6e-878d-ecb96d1b87ec",
+    "emoji": "🍎",
+    "image_url": null,
+    "english": "apple",
+    "azerbaijani": "alma",
+    "category": "food",
+    "created_at": "2026-07-04T18:25:32.179833+00:00"
+  },
+  {
+    "id": "edf4dc85-d8bf-40d3-8045-10e70d97b679",
+    "emoji": "🥁",
+    "image_url": null,
+    "english": "drum",
+    "azerbaijani": "baraban",
+    "category": "hobbies",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ee954a4d-1b56-4a7e-9d66-f9073d0105d6",
+    "emoji": "👕",
+    "image_url": null,
+    "english": "t-shirt",
+    "azerbaijani": "futbolka",
+    "category": "clothes",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ef46e6ed-9952-4c6f-83d9-c27731cef6f5",
+    "emoji": "⛵",
+    "image_url": null,
+    "english": "boat",
+    "azerbaijani": "qayıq",
+    "category": "transport",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "ef7f646a-cf6f-4e68-b92b-d53e5ba44681",
+    "emoji": "🥵",
+    "image_url": null,
+    "english": "hot",
+    "azerbaijani": "isti",
+    "category": "emotions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "f01fcf3f-c104-43f9-8d16-3f194be5a500",
+    "emoji": "2️⃣",
+    "image_url": null,
+    "english": "two",
+    "azerbaijani": "iki",
+    "category": "numbers",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "f078f85a-e228-408e-ad9e-9ecaada09d96",
+    "emoji": "🔑",
+    "image_url": null,
+    "english": "key",
+    "azerbaijani": "açar",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "f0ef859d-e4d5-407c-a9de-39060f266541",
+    "emoji": "👔",
+    "image_url": null,
+    "english": "shirt",
+    "azerbaijani": "köynək",
+    "category": "clothes",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "f2334887-596c-406c-9d79-fb68bbe188fa",
+    "emoji": "🐦",
+    "image_url": null,
+    "english": "bird",
+    "azerbaijani": "quş",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "f24ea528-0ed2-4baa-ad04-f004d868dda2",
+    "emoji": "✈️",
+    "image_url": null,
+    "english": "airplane",
+    "azerbaijani": "təyyarə",
+    "category": "transport",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "f36d3be2-72c1-4651-a566-dac202499196",
+    "emoji": "🌊",
+    "image_url": null,
+    "english": "sea",
+    "azerbaijani": "dəniz",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "f392d1e9-70a4-4143-b3bd-9f9b914eee53",
+    "emoji": "🌍",
+    "image_url": null,
+    "english": "world",
+    "azerbaijani": "dünya",
+    "category": "nature",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "f3dc799d-2ab2-49e9-b7a3-8cf3d4fdf3c7",
+    "emoji": "🦓",
+    "image_url": null,
+    "english": "zebra",
+    "azerbaijani": "zebr",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "f4ea27cc-6dfa-4c08-94ec-c409f5bed626",
+    "emoji": "🟣",
+    "image_url": null,
+    "english": "purple",
+    "azerbaijani": "bənövşəyi",
+    "category": "colors",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "f4ef9684-e7fc-4a02-bbf6-d256c3e76c75",
+    "emoji": "📺",
+    "image_url": null,
+    "english": "television",
+    "azerbaijani": "televizor",
+    "category": "home",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "f7cb67c8-a46b-4565-88f8-736ef1fefd3f",
+    "emoji": "🚚",
+    "image_url": null,
+    "english": "truck",
+    "azerbaijani": "yük maşını",
+    "category": "transport",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "f81e6db5-999b-49e4-bc2b-803d9345b482",
+    "emoji": "⚫",
+    "image_url": null,
+    "english": "black",
+    "azerbaijani": "qara",
+    "category": "colors",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "fbb3db09-a4e3-4375-bea9-02d055c175b2",
+    "emoji": "🐺",
+    "image_url": null,
+    "english": "wolf",
+    "azerbaijani": "canavar",
+    "category": "animals",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "fbb815d9-1c23-42f6-9952-3c939bb8f1b2",
+    "emoji": "👨‍✈️",
+    "image_url": null,
+    "english": "pilot",
+    "azerbaijani": "pilot",
+    "category": "jobs",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "fc449c01-4687-4356-b709-cd63e9d8130d",
+    "emoji": "8️⃣",
+    "image_url": null,
+    "english": "eight",
+    "azerbaijani": "səkkiz",
+    "category": "numbers",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "fd485757-92ef-44a6-b7de-ab307387d3d1",
+    "emoji": "👩‍👦",
+    "image_url": null,
+    "english": "mother",
+    "azerbaijani": "ana",
+    "category": "family",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  },
+  {
+    "id": "fd4cc094-2938-4d0f-ac9b-68028bbe587c",
+    "emoji": "🥱",
+    "image_url": null,
+    "english": "tired",
+    "azerbaijani": "yorğun",
+    "category": "emotions",
+    "created_at": "2026-12-01T19:28:36.222961+00:00"
+  }
+]
