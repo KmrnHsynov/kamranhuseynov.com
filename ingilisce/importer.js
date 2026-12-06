@@ -7,7 +7,13 @@
   // Excel in many locales separates with ";", Google Sheets exports ",",
   // and cells copied from either arrive tab separated.
   function delimiterOf(text) {
-    const first = text.split('\n', 1)[0].replace(/"[^"]*"/g, '');
+    // The first line outside quotes: a wrapped cell may span several text lines.
+    let first = '';
+    let quoted = false;
+    for (const ch of text) {
+      if (ch === '"') quoted = !quoted;
+      else if (!quoted) { if (ch === '\n') break; first += ch; }
+    }
     if (first.includes('\t')) return '\t';
     return first.split(';').length > first.split(',').length ? ';' : ',';
   }

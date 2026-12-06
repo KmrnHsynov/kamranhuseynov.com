@@ -48,3 +48,8 @@ test('exported CSV reads back unchanged', () => {
   const rows = [['a, b', 'c "d"', 'e;f'], ['two\nlines', 'g', 'h']];
   assert.deepStrictEqual(I.parseTable(I.toCsv(rows)), rows);
 });
+
+test('a wrapped-text cell in the first row does not hide the separator', () => {
+  assert.deepStrictEqual(I.parseTable('"line1\nline2";b;c\nx;y;z'), [['line1\nline2', 'b', 'c'], ['x', 'y', 'z']]);
+  assert.deepStrictEqual(I.parseTable('"a\nb"\tc\nd\te'), [['a\nb', 'c'], ['d', 'e']]);
+});

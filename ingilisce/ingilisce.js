@@ -1023,11 +1023,14 @@ function setProfile(id, profile) {
   levelPostponed = false;
   document.getElementById('levelLink').hidden = !levelsReady;
 
-  const lives = loadState().lives; // keep today's lives across reloads
-  const completedNodes = profile.normal_progress || [];
-  localStorage.setItem(stateKey(), JSON.stringify({ completedNodes, lives }));
-  syncedNodes = new Set(completedNodes);
+  const local = loadState(); // keep today's lives and any progress not yet synced
+  const server = profile.normal_progress || [];
+  const completedNodes = Content.mergeProgress(server, local.completedNodes);
+  localStorage.setItem(stateKey(), JSON.stringify({ completedNodes, lives: local.lives }));
+  syncedNodes = new Set(server);
   resetLivesDaily();
+  // Progress that only this device has goes to the server now.
+  if (completedNodes.length > server.length) syncQueue = syncQueue.then(syncProgress).catch(() => {});
 
   document.getElementById('accountInitial').textContent = profileName.trim().charAt(0).toLocaleUpperCase('az');
   document.getElementById('accountName').textContent = profileName;

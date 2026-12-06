@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { parseLesson, splitTitle, mergeCurriculum, cleanQuestions } = require('./content.js');
+const Content = require('./content.js');
+const { parseLesson, splitTitle, mergeCurriculum, cleanQuestions } = Content;
 const normal = require('./curriculum.json');
 
 test('lesson text becomes headings, lists and paragraphs', () => {
@@ -85,4 +86,22 @@ test('a saved outline reorders, renames and adds topics without touching their c
   assert.deepStrictEqual(merged.sections.map(s => s.id), ['b', 'c']);
   assert.deepStrictEqual(merged.sections[0].nodes, [{ id: 'a2', title: 'y2', lesson: 'more' }, { id: 'new', title: 'N' }]);
   assert.deepStrictEqual(outlineOf(merged), saved);
+});
+
+test('progress saved on this device but not yet on the server is kept when signing in', () => {
+  assert.deepStrictEqual(Content.mergeProgress(['a', 'b'], ['b', 'c']), ['a', 'b', 'c']);
+  assert.deepStrictEqual(Content.mergeProgress(null, ['x']), ['x']);
+  assert.deepStrictEqual(Content.mergeProgress(['a'], undefined), ['a']);
+});
+
+test('queued tasks run one after another, each seeing the result of the one before', async () => {
+  const run = Content.serialQueue();
+  let value = 0;
+  const slow = run(async () => { const seen = value; await new Promise(r => setTimeout(r, 20)); value = seen + 1; });
+  const fast = run(async () => { value += 10; });
+  await Promise.all([slow, fast]);
+  assert.strictEqual(value, 11);
+  // a failing task does not block the ones after it
+  await assert.rejects(run(async () => { throw new Error('boom'); }), /boom/);
+  assert.strictEqual(await run(async () => 'ok'), 'ok');
 });

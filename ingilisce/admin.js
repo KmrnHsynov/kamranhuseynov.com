@@ -214,7 +214,14 @@ function outlineNotice() {
 }
 
 // Saves a changed copy of the outline; the page only switches to it once the database has it.
-async function changeOutline(change) {
+const outlineQueue = Content.serialQueue();
+// Changes are saved one at a time, each built from the outline the one before left,
+// so two quick clicks do not overwrite each other.
+function changeOutline(change) {
+  return outlineQueue(() => applyOutlineChange(change));
+}
+
+async function applyOutlineChange(change) {
   if (editor.busy) return false;
   const next = JSON.parse(JSON.stringify(Content.outlineOf(outline)));
   if (change(next) === false) return false;

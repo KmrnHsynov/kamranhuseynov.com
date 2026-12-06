@@ -158,7 +158,23 @@
     return skipped.has(id) ? 'open' : 'locked';
   }
 
-  const api = { parseLesson, splitTitle, hasContent, applyRow, mergeCurriculum, isOutline, outlineOf, applyOutline, cleanQuestions, LEVELS, placement, topicStatus };
+  // Topics finished on this device but not yet saved on the server stay finished
+  // when the server's list is read back; order follows the server, then this device.
+  function mergeProgress(server, local) {
+    return [...new Set([...(Array.isArray(server) ? server : []), ...(Array.isArray(local) ? local : [])])];
+  }
+
+  // Runs async tasks strictly one after another. A task that fails does not stop the next.
+  function serialQueue() {
+    let tail = Promise.resolve();
+    return task => {
+      const result = tail.then(task);
+      tail = result.catch(() => {});
+      return result;
+    };
+  }
+
+  const api = { mergeProgress, serialQueue, parseLesson, splitTitle, hasContent, applyRow, mergeCurriculum, isOutline, outlineOf, applyOutline, cleanQuestions, LEVELS, placement, topicStatus };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Content = api;
 
