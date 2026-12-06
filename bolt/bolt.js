@@ -112,9 +112,9 @@ function renderSidebar() {
 function renderLabels() {                // static text that the HTML ships in Azerbaijani
   document.documentElement.lang = lang;
   $('home-link').textContent    = t('← Proyektlər', '← Projects');
-  $('tab-lesson').textContent   = t('📖 Dərs', '📖 Lesson');
-  $('tab-code').textContent     = t('💻 Kod', '💻 Code');
-  $('to-code-btn').textContent  = t('💻 Kodu yaz →', '💻 Write code →');
+  $('tab-lesson').textContent   = t('Dərs', 'Lesson');
+  $('tab-code').textContent     = t('Kod', 'Code');
+  $('to-code-btn').textContent  = t('Kodu yaz →', 'Write code →');
 }
 
 function loadLesson(i) {
@@ -171,7 +171,7 @@ function resetCode() {
 function showHintFor(ex) {               // textContent: hints contain code like <h1>
   const s = document.createElement('span');
   s.className = 'fb-hint';
-  s.textContent = '💡 ' + ex.hint[lang];
+  s.textContent = ex.hint[lang];
   $('feedback').replaceChildren(s);
 }
 function showHint() { showHintFor(currentExercise()); }
@@ -184,7 +184,7 @@ function exercisePassed() {
   renderExNav();
   renderSidebar();
   const hasNext = curExercise + 1 < curriculum[curLesson].exercises.length || curLesson + 1 < curriculum.length;
-  $('feedback').innerHTML = `<span class="fb-pass">✅ ${t('Düzgündür!', 'Correct!')}</span>`
+  $('feedback').innerHTML = `<span class="fb-pass">${t('Düzgündür!', 'Correct!')}</span>`
     + (hasNext ? `<button class="btn-next" onclick="nextStep()">${t('Növbəti →', 'Next →')}</button>` : '');
 }
 
@@ -203,8 +203,8 @@ function checkConsole(output) {
   else showHintFor(ex);
 }
 const consoleCourse = {
-  onExerciseLoad() { setInfo(`▶ ${t('Kodu işlət', 'Run your code')}`); },
-  onReset()        { setInfo(`↺ ${t('Sıfırlandı.', 'Reset.')}`); }
+  onExerciseLoad() { setInfo(`${t('Kodu işlət', 'Run your code')}`); },
+  onReset()        { setInfo(`${t('Sıfırlandı.', 'Reset.')}`); }
 };
 
 // ── Boot ─────────────────────────────────────────────────
@@ -216,7 +216,7 @@ function boot() {
 
   const spaces = ' '.repeat(course.indent);
   cm = CodeMirror.fromTextArea($('editor'), {
-    mode: course.mode, theme: 'dracula', lineNumbers: true,
+    mode: course.mode, lineNumbers: true,
     indentUnit: course.indent, tabSize: course.indent, indentWithTabs: false,
     extraKeys: { Tab: c => c.replaceSelection(spaces), 'Ctrl-Enter': runCode, 'Cmd-Enter': runCode }
   });
@@ -315,8 +315,8 @@ COURSES.js = {
     const r = await runJS(code);
     if (r.cancelled || here[0] !== curLesson || here[1] !== curExercise) return;   // superseded
     r.lines.forEach(l => printLine(l, 'out-ok'));
-    if (r.timedOut) return printLine(t('⏱ Kod çox uzun işlədi (sonsuz dövr ola bilər).', '⏱ Your code ran too long (possible infinite loop).'), 'out-err');
-    if (r.error)    return printLine('❌ ' + r.error, 'out-err');
+    if (r.timedOut) return printLine(t('Kod çox uzun işlədi (sonsuz dövr ola bilər).', 'Your code ran too long (possible infinite loop).'), 'out-err');
+    if (r.error)    return printLine(r.error, 'out-err');
     if (!r.lines.length) setInfo(t('Çıxış yoxdur.', 'No output.'));
     checkConsole(r.lines.join('\n'));
   },
@@ -359,9 +359,9 @@ COURSES.js = {
 <span class="kw">var</span> yas = <span class="num">22</span>         <span class="cm">// köhnə üsul</span></pre>
 <p>Müasir JS-də <b>let</b> və <b>const</b> istifadə edin.</p>
 <pre><span class="kw">let</span> x = <span class="num">10</span>
-x = <span class="num">20</span>   <span class="cm">// ✅ let dəyişdirilə bilər</span>
+x = <span class="num">20</span>   <span class="cm">// let dəyişdirilə bilər</span>
 <span class="kw">const</span> Y = <span class="num">10</span>
-<span class="cm">// Y = 20  ← ❌ XƏTA!</span></pre>
+<span class="cm">// Y = 20  ← XƏTA!</span></pre>
 <p>Şablon sətri (template literal):</p>
 <pre><span class="kw">const</span> salam = <span class="str">\`Ad: \${ad}, Yaş: \${yas}\`</span>
 <span class="fn">console</span>.<span class="fn">log</span>(salam)</pre>`,
@@ -371,9 +371,9 @@ x = <span class="num">20</span>   <span class="cm">// ✅ let dəyişdirilə bil
 <span class="kw">var</span> age = <span class="num">22</span>         <span class="cm">// old style, avoid</span></pre>
 <p>In modern JS, prefer <b>let</b> and <b>const</b>.</p>
 <pre><span class="kw">let</span> x = <span class="num">10</span>
-x = <span class="num">20</span>   <span class="cm">// ✅ let can be reassigned</span>
+x = <span class="num">20</span>   <span class="cm">// let can be reassigned</span>
 <span class="kw">const</span> Y = <span class="num">10</span>
-<span class="cm">// Y = 20  ← ❌ ERROR!</span></pre>
+<span class="cm">// Y = 20  ← ERROR!</span></pre>
 <p>Template literals for interpolation:</p>
 <pre><span class="kw">const</span> msg = <span class="str">\`Name: \${name}, Age: \${age}\`</span>
 <span class="fn">console</span>.<span class="fn">log</span>(msg)</pre>`
@@ -769,12 +769,12 @@ function initPyodide() {
   s.onload = async () => {
     try {
       pyodide = await window.loadPyodide();
-    } catch { status.textContent = '❌ Pyodide yüklənmədi'; return; }
-    status.textContent = '✅ Python hazırdır';
+    } catch { status.textContent = 'Pyodide yüklənmədi'; return; }
+    status.textContent = 'Python hazırdır';
     setTimeout(() => status.style.display = 'none', 2500);
     setInfo(t('Python hazırdır. Kodu yazıb işlət!', 'Python ready. Write and run your code!'));
   };
-  s.onerror = () => { status.textContent = '❌ Pyodide yüklənmədi'; };
+  s.onerror = () => { status.textContent = 'Pyodide yüklənmədi'; };
   document.head.appendChild(s);
 }
 
@@ -800,7 +800,7 @@ COURSES.py = {
   storage: perExerciseStorage('pb2'),
   init: initPyodide,
   async run(code) {
-    if (!pyodide) return setInfo(`⏳ ${t('Python hələ hazır deyil...', 'Python not ready yet...')}`);
+    if (!pyodide) return setInfo(`${t('Python hələ hazır deyil...', 'Python not ready yet...')}`);
     if (pyRunning) return;
     pyRunning = true;
     const here = [curLesson, curExercise];
@@ -825,7 +825,7 @@ COURSES.py = {
     const text = decodeBytes(out.bytes), errText = decodeBytes(err.bytes);
     if (text) text.split('\n').forEach(l => printLine(l, 'out-ok'));
     if (errText) printLine(errText, 'out-err');
-    if (failure) return printLine('❌ ' + failure, 'out-err');
+    if (failure) return printLine(failure, 'out-err');
     checkConsole(text);
   },
   curriculum: [

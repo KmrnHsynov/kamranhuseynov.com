@@ -7,7 +7,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"/>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css"/>
   <link rel="stylesheet" href="bolt.css"/>
 </head>
 <body data-course="js">
@@ -15,7 +14,7 @@
 <div id="topbar">
   <button id="menu-btn" onclick="toggleSidebar()">☰</button>
   <a href="../proyektlər.html" id="home-link">← Proyektlər</a>
-  <h1>⚡ JSBolt</h1>
+  <h1>JSBolt</h1>
   <button class="lang-btn active" id="btn-az" onclick="setLang('az')">AZ</button>
   <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
   <div id="progress-bar-wrap"><div id="progress-bar-fill" style="width:0%"></div></div>
@@ -31,8 +30,8 @@
 
   <div id="content">
     <div id="tabs">
-      <button id="tab-lesson" class="active" onclick="switchTab('lesson')">📖 Dərs</button>
-      <button id="tab-code" onclick="switchTab('code')">💻 Kod</button>
+      <button id="tab-lesson" class="active" onclick="switchTab('lesson')">Dərs</button>
+      <button id="tab-code" onclick="switchTab('code')">Kod</button>
     </div>
 
     <div id="split">
@@ -44,7 +43,7 @@
           <h4 id="task-label">Tapşırıq</h4>
           <p id="task-text"></p>
         </div>
-        <button id="to-code-btn" onclick="switchTab('code')">💻 Kodu yaz →</button>
+        <button id="to-code-btn" onclick="switchTab('code')">Kodu yaz →</button>
       </div>
 
       <div id="exercise-panel">
@@ -55,12 +54,12 @@
         <div id="editor-wrap"><textarea id="editor"></textarea></div>
         <div id="output-bar">
           <div id="run-row">
-            <button id="run-btn" onclick="runCode()">▶ Run</button>
-            <button id="reset-btn" onclick="resetCode()">↺</button>
-            <button id="hint-btn" onclick="showHint()">💡</button>
+            <button id="run-btn" onclick="runCode()">Run</button>
+            <button id="reset-btn" onclick="resetCode()">Reset</button>
+            <button id="hint-btn" onclick="showHint()">Hint</button>
             <span id="feedback"></span>
           </div>
-          <div id="output"><span class="out-info">▶ Run your code...</span></div>
+          <div id="output"><span class="out-info">Run your code...</span></div>
         </div>
       </div>
     </div>
