@@ -11,6 +11,7 @@ const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 const MIGRATION = 'ingilisce/migrations/2026-11-27-lesson-content.sql';
 const IMAGE_BUCKET = 'lesson-images';
 const IMAGE_MIGRATION = 'ingilisce/migrations/2026-12-01-lesson-images.sql';
+const OUTLINE_MIGRATION = 'ingilisce/migrations/2026-12-06-course-outline.sql';
 
 function setStatus(id, message, kind) {
   const el = typeof id === 'string' ? $(id) : id;
@@ -107,7 +108,10 @@ document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('cli
 
 // ── Lessons ──────────────────────────────────────────────
 
-let outline = null;           // curriculum.json
+let fileOutline = null;       // curriculum.json as shipped
+let outline = null;           // fileOutline arranged by the saved course_outline
+let outlineError = null;      // set when course_outline cannot be read
+let structureMode = false;    // the topic list shows create/rename/move/delete controls
 let rows = new Map();         // node_id → lesson_content row
 let tableError = null;        // set when lesson_content cannot be read
 const editor = { nodeId: null, draft: null, dirty: false, busy: false };
@@ -120,7 +124,7 @@ async function loadLessons() {
   try {
     const response = await fetch('curriculum.json');
     if (!response.ok) throw new Error(String(response.status));
-    outline = await response.json();
+    fileOutline = await response.json();
   } catch (e) {
     console.error('curriculum not loaded:', e);
     return renderEditorMessage('Kurs siyahısı yüklənmədi', 'Səhifəni yeniləyin.');
@@ -130,6 +134,11 @@ async function loadLessons() {
   tableError = error || null;
   if (error) console.error('lesson_content not loaded:', error);
   rows = new Map((data || []).map(row => [row.node_id, row]));
+
+  const saved = await db.from('course_outline').select('outline').eq('id', 1).maybeSingle();
+  outlineError = saved.error || null;
+  if (saved.error) console.error('course_outline not loaded:', saved.error);
+  outline = Content.applyOutline(fileOutline, saved.data?.outline);
 
   renderTopicList();
   renderEditorMessage('Mövzu seçin', 'Siyahıdan mövzu seçib mətnini, səsini və suallarını yazın. Boş mövzular öyrənənlərə görünmür.');
@@ -158,6 +167,10 @@ function topicState(node) {
 
 function renderTopicList() {
   if (!outline) return;
+  $('structureBtn').setAttribute('aria-pressed', String(structureMode));
+  $('structureBtn').textContent = structureMode ? 'Redaktəni bitir' : 'Quruluşu redaktə et';
+  $('topicList').classList.toggle('structure', structureMode);
+  if (structureMode) return renderStructureList();
   const term = $('topicSearch').value.trim().toLocaleLowerCase('az');
   const filter = $('topicFilter').value;
   let published = 0;
@@ -187,6 +200,175 @@ function renderTopicList() {
   $('topicCount').textContent = `${published} / ${total} mövzu dərc edilib`;
   $('topicList').replaceChildren(...(groups.length ? groups : [h('p', { class: 'empty' }, 'Uyğun mövzu yoxdur.')]));
 }
+
+// ── Structure: create, rename, move and delete sections and topics ──
+
+const newId = prefix => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+
+function outlineNotice() {
+  if (!outlineError) return null;
+  const missing = outlineError.code === 'PGRST205' || outlineError.code === '42P01';
+  return missing
+    ? `Quruluşu dəyişmək üçün baza hələ hazır deyil: ${OUTLINE_MIGRATION} faylını Supabase → SQL Editor-də bir dəfə işə salın.`
+    : failText('Kurs quruluşu oxunmadı', outlineError);
+}
+
+// Saves a changed copy of the outline; the page only switches to it once the database has it.
+async function changeOutline(change) {
+  if (editor.busy) return false;
+  const next = JSON.parse(JSON.stringify(Content.outlineOf(outline)));
+  if (change(next) === false) return false;
+  const { error } = await db.from('course_outline').upsert({ id: 1, outline: next, updated_at: new Date().toISOString() });
+  if (error) {
+    showToast(outlineError ? outlineNotice() : failText('Quruluş yadda saxlanmadı', error));
+    return false;
+  }
+  outline = Content.applyOutline(fileOutline, next);
+  renderTopicList();
+  return true;
+}
+
+function askTitle(message, current = '') {
+  const title = prompt(message, current);
+  return title === null ? null : title.trim().replace(/\s+/g, ' ') || null;
+}
+
+const swap = (list, i, step) => {
+  const to = i + step;
+  if (to < 0 || to >= list.length) return false;
+  [list[i], list[to]] = [list[to], list[i]];
+};
+
+function addSection() {
+  const title = askTitle('Yeni bölmənin adı:');
+  if (title) changeOutline(next => next.sections.push({ id: newId('s'), title, nodes: [] }));
+}
+
+function renameSection(id) {
+  const title = askTitle('Bölmənin yeni adı:', outline.sections.find(s => s.id === id).title);
+  if (title) changeOutline(next => { next.sections.find(s => s.id === id).title = title; });
+}
+
+function moveSection(id, step) {
+  changeOutline(next => swap(next.sections, next.sections.findIndex(s => s.id === id), step));
+}
+
+async function deleteSection(id) {
+  const section = outline.sections.find(s => s.id === id);
+  const count = section.nodes.length;
+  if (!confirm(count
+    ? `"${section.title}" bölməsi və içindəki ${count} mövzu (mətn, səs, suallar) silinəcək. Geri qaytarmaq olmur. Davam edilsin?`
+    : `"${section.title}" bölməsi silinsin?`)) return;
+  if (section.nodes.some(n => n.id === editor.nodeId) && !confirmDiscard()) return;
+  const ids = section.nodes.map(n => n.id);
+  if (await changeOutline(next => { next.sections = next.sections.filter(s => s.id !== id); })) await purgeTopics(ids);
+}
+
+function addTopic(sectionId) {
+  const title = askTitle('Yeni mövzunun adı:');
+  if (!title) return;
+  const nodeId = newId('n');
+  changeOutline(next => next.sections.find(s => s.id === sectionId).nodes.push({ id: nodeId, title })).then(ok => {
+    if (ok) { structureMode = false; renderTopicList(); openTopic(nodeId); }
+  });
+}
+
+async function renameTopic(id) {
+  const title = askTitle('Mövzunun yeni adı:', findOutlineNode(id).title);
+  if (!title) return;
+  if (await changeOutline(next => { next.sections.flatMap(s => s.nodes).find(n => n.id === id).title = title; }) && id === editor.nodeId) {
+    const heading = document.querySelector('#editor .editor-head h1');
+    if (heading) heading.textContent = title;
+  }
+}
+
+function moveTopic(id, step) {
+  changeOutline(next => {
+    const nodes = next.sections.find(s => s.nodes.some(n => n.id === id)).nodes;
+    return swap(nodes, nodes.findIndex(n => n.id === id), step);
+  });
+}
+
+function moveTopicToSection(id, sectionId) {
+  changeOutline(next => {
+    const from = next.sections.find(s => s.nodes.some(n => n.id === id));
+    if (from.id === sectionId) return false;
+    const [node] = from.nodes.splice(from.nodes.findIndex(n => n.id === id), 1);
+    next.sections.find(s => s.id === sectionId).nodes.push(node);
+  }).then(() => {
+    if (id === editor.nodeId) {
+      const heading = document.querySelector('#editor .editor-head p.muted');
+      if (heading) heading.textContent = outline.sections.find(s => s.nodes.some(n => n.id === id)).title;
+    }
+  });
+}
+
+async function deleteTopic(id) {
+  const node = findOutlineNode(id);
+  if (!confirm(`"${node.title}" mövzusu (mətn, səs, suallar) silinəcək. Geri qaytarmaq olmur. Davam edilsin?`)) return;
+  if (id === editor.nodeId && !confirmDiscard()) return;
+  if (await changeOutline(next => { next.sections.forEach(s => { s.nodes = s.nodes.filter(n => n.id !== id); }); })) await purgeTopics([id]);
+}
+
+// Removes what the admin saved for topics that are gone: the row, its audio and its pictures.
+async function purgeTopics(ids) {
+  if (ids.includes(editor.nodeId)) {
+    clearDraft(editor.nodeId);
+    Object.assign(editor, { nodeId: null, draft: null, dirty: false });
+    $('panel-lessons').classList.remove('editing');
+    renderEditorMessage('Mövzu seçin', 'Siyahıdan mövzu seçib mətnini, səsini və suallarını yazın. Boş mövzular öyrənənlərə görünmür.');
+  }
+  const saved = ids.filter(id => rows.has(id));
+  const audio = saved.map(id => storagePath(rows.get(id).audio_url));
+  const pictures = saved.flatMap(id => imagePaths(rows.get(id).lesson));
+  ids.forEach(clearDraft);
+  if (saved.length) {
+    const { error } = await db.from('lesson_content').delete().in('node_id', saved);
+    if (error) return showToast(failText('Mövzu siyahıdan çıxarıldı, amma saxlanmış məzmunu silinmədi', error));
+    saved.forEach(id => rows.delete(id));
+    for (const path of audio) await removeAudio(path);
+    await removeUnusedImages(pictures);
+  }
+  renderTopicList();
+  showToast('Silindi.');
+}
+
+function renderStructureList() {
+  const notice = outlineNotice();
+  const sections = outline.sections;
+  const button = (label, onclick, props = {}) => h('button', { type: 'button', class: 'btn quiet small', onclick, ...props }, label);
+  $('topicCount').textContent = `${sections.length} bölmə · ${sections.reduce((n, s) => n + s.nodes.length, 0)} mövzu`;
+  $('topicList').replaceChildren(
+    notice && h('p', { class: 'error-text', role: 'alert' }, notice),
+    ...sections.map((section, si) => h('div', { class: 'struct-section' },
+      h('div', { class: 'struct-head' },
+        h('h2', {}, section.title),
+        h('div', { class: 'struct-actions' },
+          button('↑', () => moveSection(section.id, -1), { disabled: si === 0, 'aria-label': `${section.title} bölməsini yuxarı apar` }),
+          button('↓', () => moveSection(section.id, 1), { disabled: si === sections.length - 1, 'aria-label': `${section.title} bölməsini aşağı apar` }),
+          button('Adı dəyiş', () => renameSection(section.id)),
+          button('Sil', () => deleteSection(section.id), { class: 'btn danger small' }))),
+      section.nodes.map((node, ni) => {
+        const select = h('select', {
+          'aria-label': `${node.title} mövzusunu köçür`,
+          onchange: () => moveTopicToSection(node.id, select.value)
+        },
+        sections.map(s => h('option', { value: s.id }, s.title)));
+        select.value = section.id;
+        return h('div', { class: 'struct-topic' },
+          h('span', { class: 'struct-title' }, node.title),
+          h('div', { class: 'struct-actions' },
+            button('↑', () => moveTopic(node.id, -1), { disabled: ni === 0, 'aria-label': `${node.title} mövzusunu yuxarı apar` }),
+            button('↓', () => moveTopic(node.id, 1), { disabled: ni === section.nodes.length - 1, 'aria-label': `${node.title} mövzusunu aşağı apar` }),
+            button('Adı dəyiş', () => renameTopic(node.id)),
+            button('Sil', () => deleteTopic(node.id), { class: 'btn danger small' }),
+            select));
+      }),
+      button('+ Mövzu əlavə et', () => addTopic(section.id), { class: 'btn secondary small struct-add' }))),
+    button('+ Bölmə əlavə et', addSection, { class: 'btn secondary struct-add' }));
+}
+
+$('structureBtn').addEventListener('click', () => { structureMode = !structureMode; renderTopicList(); });
 
 $('topicSearch').addEventListener('input', renderTopicList);
 $('topicFilter').addEventListener('change', renderTopicList);

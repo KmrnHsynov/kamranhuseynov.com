@@ -67,3 +67,22 @@ test('a chosen level opens earlier topics without completing them', () => {
   const finished = placement(sections, all, 'c', ['c1', 'c2']);
   assert.deepStrictEqual([statuses(finished), finished.next], [['open', 'open', 'done', 'done'], null]);
 });
+
+test('a saved outline reorders, renames and adds topics without touching their content', () => {
+  const file = { sections: [
+    { id: 'a', title: 'A', nodes: [{ id: 'a1', title: 'x', lesson: 'text' }, { id: 'a2', title: 'y', lesson: 'more' }] },
+    { id: 'b', title: 'B', nodes: [] }
+  ] };
+  const { applyOutline, outlineOf, isOutline } = require('./content.js');
+  assert.strictEqual(applyOutline(file, null), file);
+  assert.strictEqual(applyOutline(file, { sections: [{ id: 'a' }] }), file);
+  const saved = { sections: [
+    { id: 'b', title: 'B2', nodes: [{ id: 'a2', title: 'y2' }, { id: 'new', title: 'N' }] },
+    { id: 'c', title: 'C', nodes: [] }
+  ] };
+  assert.ok(isOutline(saved));
+  const merged = applyOutline(file, saved);
+  assert.deepStrictEqual(merged.sections.map(s => s.id), ['b', 'c']);
+  assert.deepStrictEqual(merged.sections[0].nodes, [{ id: 'a2', title: 'y2', lesson: 'more' }, { id: 'new', title: 'N' }]);
+  assert.deepStrictEqual(outlineOf(merged), saved);
+});

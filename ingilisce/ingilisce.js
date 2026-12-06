@@ -1117,6 +1117,17 @@ document.addEventListener('click', event => {
 
 // ── Start ────────────────────────────────────────────────
 
+async function fetchOutline() {
+  try {
+    const { data, error } = await db.from('course_outline').select('outline').eq('id', 1).maybeSingle();
+    if (error) throw error;
+    return data ? data.outline : null;
+  } catch (e) {
+    console.error('course_outline not loaded:', e);
+    return null;
+  }
+}
+
 // Fail loudly on a malformed curriculum edit instead of deep inside rendering.
 function validateCurriculum(curriculum) {
   if (!curriculum || !Array.isArray(curriculum.sections)) throw new Error('curriculum.json: sections array is missing');
@@ -1130,10 +1141,12 @@ function validateCurriculum(curriculum) {
 
 async function init() {
   try {
-    const [response, rows] = await Promise.all([fetch('curriculum.json'), fetchRows('lesson_content')]);
+    const [response, rows, saved] = await Promise.all([fetch('curriculum.json'), fetchRows('lesson_content'), fetchOutline()]);
     if (!response.ok) throw new Error(`curriculum.json: ${response.status}`);
-    const base = await response.json();
-    validateCurriculum(base);
+    const file = await response.json();
+    validateCurriculum(file);
+    // The admin's order, names and added topics; the file alone when none is saved.
+    const base = Content.applyOutline(file, saved);
     // Without lesson_content (offline, or not set up yet) the file content still works.
     course = Content.mergeCurriculum(base, rows || []);
     sectionOrder = base.sections.map(s => s.id);

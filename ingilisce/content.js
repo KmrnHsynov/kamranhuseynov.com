@@ -69,6 +69,33 @@
     };
   }
 
+  // The outline the admin edits is stored as ids and titles only, in order:
+  // { sections: [{ id, title, nodes: [{ id, title }] }] }. Lesson text, audio and
+  // questions stay with the topic id (in curriculum.json or lesson_content).
+  function isOutline(value) {
+    return !!value && Array.isArray(value.sections) && value.sections.every(s =>
+      s && typeof s.id === 'string' && s.id && typeof s.title === 'string' && Array.isArray(s.nodes) &&
+      s.nodes.every(n => n && typeof n.id === 'string' && n.id && typeof n.title === 'string'));
+  }
+
+  function outlineOf(course) {
+    return { sections: course.sections.map(s => ({ id: s.id, title: s.title, nodes: s.nodes.map(n => ({ id: n.id, title: n.title })) })) };
+  }
+
+  // The course file arranged the way the saved outline says. A missing or malformed
+  // outline leaves the file as it is. Topics the file does not know start empty.
+  function applyOutline(file, saved) {
+    if (!isOutline(saved)) return file;
+    const sections = new Map(file.sections.map(s => [s.id, s]));
+    const nodes = new Map(file.sections.flatMap(s => s.nodes).map(n => [n.id, n]));
+    return {
+      sections: saved.sections.map(s => {
+        const { nodes: _, ...rest } = sections.get(s.id) || {};
+        return { ...rest, id: s.id, title: s.title, nodes: s.nodes.map(n => ({ ...(nodes.get(n.id) || {}), id: n.id, title: n.title })) };
+      })
+    };
+  }
+
   const QUESTION_TYPES = ['multiple_choice', 'true_false', 'fill_blank'];
 
   // Returns clean question objects, or throws an Error with a message for the admin.
@@ -131,7 +158,7 @@
     return skipped.has(id) ? 'open' : 'locked';
   }
 
-  const api = { parseLesson, splitTitle, hasContent, applyRow, mergeCurriculum, cleanQuestions, LEVELS, placement, topicStatus };
+  const api = { parseLesson, splitTitle, hasContent, applyRow, mergeCurriculum, isOutline, outlineOf, applyOutline, cleanQuestions, LEVELS, placement, topicStatus };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Content = api;
 
